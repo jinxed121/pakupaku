@@ -1,7 +1,5 @@
 package ex3Full;
 
-record timer(int r, int c, int time) {}
-
 class Node {
 	protected Node next;
 	protected timer data;
