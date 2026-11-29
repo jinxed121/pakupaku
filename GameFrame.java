@@ -71,7 +71,6 @@ class GameFrame extends JFrame {
 		setFocusable(true);
 }	
 	
-	private enum Direction { up, down, right, left, none };
 	private Direction currentDirection=Direction.none;
 	private void handleKey(int keyCode) {
 		Direction pressedDirection=switch(keyCode) {
