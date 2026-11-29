@@ -25,8 +25,10 @@ class Maze extends JPanel {
 	  {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 	};
 	protected final static int tileSize=30;
+	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
 	protected final int pelletSize=6, pelletOffset=(tileSize-pelletSize)/2;
 	protected int eatenPellets=0;
+	protected static final Random rand=new Random();
 	private LinkedList coordinateTimer;
 	public Maze() {
 		setBackground(Color.BLACK);
@@ -55,13 +57,17 @@ class Maze extends JPanel {
 					g2.setColor(Color.WHITE); 
 					g2.fillOval(x+pelletOffset, y+pelletOffset, pelletSize, pelletSize); // +pelletOffset to place pellet in middle of tile
 				}
+				else if(map[r][c]==3) {
+					g2.setColor(Color.RED);
+					g2.fillOval(x+cherryOffset, y+cherryOffset, cherrySize, cherrySize); 
+				}
 			}
 		}
 		
 		g2.dispose();
 	}
 	
-	public boolean isWallAtPixel(int x, int y, int playerSize) {
+	protected boolean isWallAtPixel(int x, int y, int playerSize) {
 		int leftCol=x/tileSize, rightCol=(x+playerSize-1)/tileSize;
 		int topRow=y/tileSize, bottomRow=(y+playerSize-1)/tileSize;
 		for(int r=topRow;r<map.length && r<=bottomRow;r++) {
@@ -71,7 +77,7 @@ class Maze extends JPanel {
 		}
 		return false;
 	}
-	public void eatPellet(int x, int y, int playerSize) {
+	protected void eatPellet(int x, int y, int playerSize) {
 		// pellet will be at (nearest multiple of tileSize) + pelletSize (for X and Y)
 		int leftCol=x/tileSize, rightCol=(x+playerSize-1)/tileSize;
 		int topRow=y/tileSize, bottomRow=(y+playerSize-1)/tileSize;
@@ -88,11 +94,8 @@ class Maze extends JPanel {
 	}
 	
 	private final double maxTime=1000; 
-	private boolean roll(int time) {
-		Random rand=new Random();
-		return rand.nextDouble() < time/maxTime;
-	}
-	public void manageTimers() {
+	private boolean roll(int time) { return rand.nextDouble() < time/maxTime; }
+	protected void manageTimers() {
 		Node prev=coordinateTimer.head, trav=coordinateTimer.head.next;
 		while(trav!=coordinateTimer.tail) {
 			timer old=trav.data;
@@ -109,6 +112,12 @@ class Maze extends JPanel {
 				trav=trav.next;	
 			}
 		}
+	}
+	
+	protected void spawnCherry() {
+		// get a random coordinate, if its 0, place a cherry here
+		int r=rand.nextInt(map.length), c=rand.nextInt(map[r].length);
+		if(map[r][c]==0) map[r][c]=3;
 	}
 	
 }

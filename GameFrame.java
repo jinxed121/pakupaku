@@ -7,7 +7,7 @@ import java.awt.event.*;
 class GameFrame extends JFrame {
 	private int playerX=(int)(35.5*Maze.tileSize), playerY=15*Maze.tileSize, playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY; // for map 2
 	private int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
-	private int pelletRespawnTimer=0;
+	private int pelletRespawnTimer=0, cherryRespawnTimer=0;
 	private final int playerSize=25, playerSpeed=(int)(0.16*Maze.tileSize);
 //	private int redX=0, redY=0, blueX=0, blueY=0, yellowX=0, yellowY=0, pinkX=0, pinkY=0;
 	
@@ -57,7 +57,7 @@ class GameFrame extends JFrame {
 		
 		Timer gameLoop=new Timer(16, _ -> {
 			updateGame();
-			pelletRespawnTimer++;
+			pelletRespawnTimer++; cherryRespawnTimer++;
 			player.repaint();
 		});
 		gameLoop.start();
@@ -130,6 +130,10 @@ class GameFrame extends JFrame {
 		if(pelletRespawnTimer>=100) {
 			maze.manageTimers();
 			pelletRespawnTimer=0;
+		}
+		if(cherryRespawnTimer>=125) { // 62.5: 1 second; 125: 2 seconds; 240: 4 seconds
+			maze.spawnCherry();
+			cherryRespawnTimer=0;
 		}
 		if(maze.isWallAtPixel(playerX, playerY, playerSize)) {
 			playerX-=playerDX;
