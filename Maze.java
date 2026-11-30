@@ -2,9 +2,6 @@ package ex3Full;
 import javax.swing.*;
 import java.awt.*;
 import java.util.Random;
-import java.util.Map; // temp
-import java.util.HashMap; // temp
-import java.util.List; // temp
 
 @SuppressWarnings("serial")
 class Maze extends JPanel {
@@ -84,49 +81,24 @@ class Maze extends JPanel {
 	
 	protected final int minimumCherryDistance=20;
 	private int manhattanDistance(int x1,int y1,int x2,int y2) { return Math.abs(x1+y1-x2-y2); }
-//	private boolean unreachable(int x, int y) {
-//		for(int r=7;r<=9;r++) {
-//			for(int c=18;c<=20;c++) {
-//				if(r==x && c==y) return true;
-//			}
-//			for(int c=26;c<=28;c++) {
-//				if(r==x && c==y) return true;
-//			}
-//		}
-//		for(int c=32;c<=34;c++) {
-//			if(x==13 && y==c) return true;
-//		}
-//		for(int c=37;c<=39;c++) {
-//			if(x==13 && y==c) return true;
-//		}
-//		for(int r=12;r<=11;r--) {
-//			if(x==r && (y==34 || y==37)) return true;
-//		}
-//		if(x==11 && (y==35 || y==36)) return true;
-//		return false;
-//	} // maybe
-	
-	private static final Map<Integer, List<Integer>> POINTS = new HashMap<>(); 
-	{
-	    POINTS.put(4,  List.of(32, 33, 34, 35, 36, 37, 38, 39));
-	    POINTS.put(5,  List.of(35, 36));
-	    POINTS.put(6,  List.of(33, 34, 35, 36, 37, 38));
-	    POINTS.put(7,  List.of(18, 19, 20, 26, 27, 28, 33, 34, 35, 36, 37, 38));
-	    POINTS.put(8,  List.of(0, 1, 2, 3, 4, 18, 19, 20, 26, 27, 28, 33, 34, 35, 36, 37, 38, 53, 54, 55, 56, 57));
-	    POINTS.put(9,  List.of(18, 19, 20, 26, 27, 28));
-	    POINTS.put(13, List.of(32, 33, 34, 37, 38, 39));
-	    POINTS.put(14, List.of(34, 37));
-	    POINTS.put(15, List.of(34, 35, 36, 37));
-	}
-
-	public static boolean unreachable(int x, int y) {
-	    return POINTS.containsKey(x) && POINTS.get(x).contains(y);
+	private boolean in(int y,int lo,int hi) { return y>=lo && y<=hi; }
+	private boolean isUnallowed(int x, int y) {
+	    if (x == 4)  return in(y, 32, 39);
+	    if (x == 5)  return in(y, 35, 36);
+	    if (x == 6)  return in(y, 33, 38);
+	    if (x == 7)  return in(y, 18, 20) || in(y, 26, 28) || in(y, 33, 38);
+	    if (x == 8)  return in(y, 0, 4) || in(y, 18, 20) || in(y, 26, 28) || in(y, 33, 38) || in(y, 53, 57);
+	    if (x == 9)  return in(y, 18, 20) || in(y, 26, 28);
+	    if (x == 13) return in(y, 32, 34) || in(y, 37, 39);
+	    if (x == 14) return y == 34 || y == 37;
+	    if (x == 15) return in(y, 34, 37);
+	    return false;
 	}
 	
 	protected void spawnCherry(int playerX, int playerY) {
-		// get a random coordinate, if its empty and X away from player, place a cherry here
+		// get a random coordinate: if its empty, valid, and X away from player, place a cherry here
 		int r=rand.nextInt(map.length), c=rand.nextInt(map[r].length);
-		if(map[r][c]==0 && !unreachable(r,c) && manhattanDistance(playerX/tileSize,playerY/tileSize,r,c)>=minimumCherryDistance) {
+		if(map[r][c]==0 && !isUnallowed(r,c) && manhattanDistance(playerX/tileSize,playerY/tileSize,r,c)>=minimumCherryDistance) {
 			map[r][c]=3;
 			cherryExists=true;
 		}
