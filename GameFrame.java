@@ -5,13 +5,13 @@ import java.awt.event.*;
 
 @SuppressWarnings("serial")
 class GameFrame extends JFrame {
-	private int playerX=(int)(35.5*Maze.tileSize), playerY=15*Maze.tileSize, playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY; // for map 2
-	private int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
-	private int pelletRespawnTimer=0, cherryRespawnTimer=0;
-	private final int playerSize=25, playerSpeed=(int)(0.16*Maze.tileSize);
+	protected int playerX=(int)(35.5*Maze.tileSize), playerY=15*Maze.tileSize, playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY; // for map 2
+	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
+	protected int pelletRespawnTimer=0, cherryRespawnTimer=0;
+	protected final int playerSize=25, playerSpeed=(int)(0.16*Maze.tileSize);
 //	private int redX=0, redY=0, blueX=0, blueY=0, yellowX=0, yellowY=0, pinkX=0, pinkY=0;
 	
-	private JPanel board, player;
+	protected JPanel board, player;
 	private Maze maze;
 	
 	public GameFrame() {
@@ -126,13 +126,13 @@ class GameFrame extends JFrame {
 		playerY+=playerDY;
 	}
 	private boolean updateMaze() {
-		maze.eatPellet(playerX, playerY, playerSize);
+		maze.consume(playerX, playerY, playerSize);
 		if(pelletRespawnTimer>=100) {
 			maze.manageTimers();
 			pelletRespawnTimer=0;
 		}
-		if(cherryRespawnTimer>=125) { // 62.5: 1 second; 125: 2 seconds; 240: 4 seconds
-			maze.spawnCherry();
+		if(cherryRespawnTimer>=62.5) { // 62.5: 1 second; 125: 2 seconds; 250: 4 seconds
+			if(!maze.cherryExists) maze.spawnCherry(playerX,playerY);
 			cherryRespawnTimer=0;
 		}
 		if(maze.isWallAtPixel(playerX, playerY, playerSize)) {
