@@ -72,7 +72,7 @@ class Maze extends JPanel {
 		int leftCol=x/tileSize, rightCol=(x+playerSize-1)/tileSize;
 		int topRow=y/tileSize, bottomRow=(y+playerSize-1)/tileSize;
 		for(int r=topRow;r<map.length && r<=bottomRow;r++) {
-			for(int c=leftCol;c<map[0].length && c<=rightCol;c++) {
+			for(int c=leftCol;c<map[r].length && c<=rightCol;c++) {
 				if(map[r][c]==1) return true;
 			}
 		}
