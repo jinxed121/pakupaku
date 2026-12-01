@@ -3,7 +3,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-@SuppressWarnings("serial")
+@SuppressWarnings(" serial")
 class GameFrame extends JFrame {
 	protected int playerX=(int)(35.5*Maze.tileSize), playerY=15*Maze.tileSize, playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY; // for map 2
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
