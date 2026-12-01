@@ -9,8 +9,7 @@ class GameFrame extends JFrame {
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
 	protected int pelletRespawnTimer=0, cherryRespawnTimer=0;
 	protected final int playerSize=27, playerSpeed=(int)(0.2*Maze.tileSize);
-//	private int redX=0, redY=0, blueX=0, blueY=0, yellowX=0, yellowY=0, pinkX=0, pinkY=0;
-	
+
 	protected JPanel board, player;
 	private Maze maze;
 	
