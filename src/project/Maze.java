@@ -29,7 +29,7 @@ public class Maze extends JPanel{
 //			{1,0,0,0,1},
 //			{1,1,1,1,1},
 //	};
-	private SoundEffect chompSound=new SoundEffect("pac-man_waka.wav");
+	// private SoundEffect chompSound=new SoundEffect("assets/pac-man_waka.wav");
 	int col=map[0].length,row=map.length,tileSize=25;
 	Maze(){
 		setBackground(Color.black);
@@ -65,7 +65,7 @@ public class Maze extends JPanel{
 		if(centerCol<0||centerCol>=col||centerRow<0||centerRow>=row) return;
 		if(map[centerRow][centerCol]==2) {
 			map[centerRow][centerCol]=0;
-			chompSound.play();
+			// chompSound.play();
 		}
 	}
 	@Override

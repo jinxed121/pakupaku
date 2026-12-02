@@ -1,5 +1,4 @@
 package project;
-
 public class Queue extends List{
 	public boolean isEmpty() {return head==null;}
 	public void enqueue(int d1,int d2) {

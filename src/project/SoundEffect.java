@@ -1,5 +1,4 @@
 package project;
-import javax.sound.*;
 import javax.sound.sampled.*;
 import java.io.*;
 public class SoundEffect {
