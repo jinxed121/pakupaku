@@ -13,6 +13,7 @@ public class Frame extends JFrame{
 	private int redX=36*tileSize,redY=6*tileSize;
 	private int pinkX=34*tileSize,pinkY=8*tileSize;
 	private SoundEffect normalMove=new SoundEffect("LagTrain.wav");
+	private String direction;
 	Queue Redstore=new Queue();
 	Queue PinkStore=new Queue();
 	public Frame() {
@@ -376,18 +377,22 @@ public class Frame extends JFrame{
 	private void handleKey(int key) {
 		playerVX=0; playerVY=0;
 		if(key==KeyEvent.VK_UP||key==KeyEvent.VK_W) {
+			direction="UP";
 			playerVY=-speed;
 			startAngle=120;
 		}
 		if(key==KeyEvent.VK_DOWN||key==KeyEvent.VK_S) {
-			 playerVY=speed;
+			direction="DOWN";
+			playerVY=speed;
 			startAngle=300;
 		}
 		if(key==KeyEvent.VK_LEFT||key==KeyEvent.VK_A) {
-			 playerVX=-speed;
+			direction="LEFT";
+			playerVX=-speed;
 			startAngle=210;
 		}
 		if(key==KeyEvent.VK_RIGHT||key==KeyEvent.VK_D) {
+			direction="RIGHT";
 			playerVX=speed;
 			startAngle=30;
 		}
