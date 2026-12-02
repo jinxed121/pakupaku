@@ -12,7 +12,7 @@ public class Frame extends JFrame{
 	protected int startAngle=35,baseAngle=300,arcAngle=300,fillArc=360,cnt=0;
 	protected int redX=36*tileSize,redY=6*tileSize;
 	protected int pinkX=34*tileSize,pinkY=8*tileSize;
-	// private SoundEffect normalMove=new SoundEffect("assets/LagTrain.wav");
+	protected  SoundEffect normalMove=new SoundEffect("assets/LagTrain.wav");
 	enum Directions{UP,DOWN,LEFT,RIGHT,NONE};
 	Directions dir=Directions.NONE;
 	GhostMovement red=new GhostMovement();
@@ -100,7 +100,7 @@ public class Frame extends JFrame{
 		p.add(maze);
 		add(p);
 		Timer time=new Timer(16,e->{
-			// normalMove.play();
+			normalMove.play();
 			updateGame();
 			pac.repaint();
 			red.repaint();
