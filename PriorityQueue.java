@@ -2,7 +2,7 @@
 class PriorityQueue {
 	int[] heapArr;
 	public PriorityQueue(int[] heapArr) { // guaranteed non-empty && all positive elements
-		this.heapArr=heapArr;
+		this.heapArr=heapArr.clone();
 		buildHeap();
 	}
 	
