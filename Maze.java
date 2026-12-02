@@ -1,4 +1,3 @@
-package ex3Full;
 import javax.swing.*;
 import java.awt.*;
 import java.util.Random;
@@ -14,7 +13,7 @@ class Maze extends JPanel {
 		      {1,1,1,1,1,2,1,1,1,2,2,2,2,2,2,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,0,0,1,1,1,2,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1},
 		      {1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,0,0,0,0,0,0,1,2,1,1,1,2,1,2,2,2,2,1,1,2,1,1,1,1,1},
 		      {1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,2,1,1,0,0,0,1,1,2,1,1,0,0,0,1,1,2,1,0,0,0,0,0,0,1,2,1,1,1,2,1,2,1,1,1,1,1,2,1,1,1,1,1},
-		      {0,0,0,0,0,2,1,1,1,2,2,2,1,1,1,2,1,1,0,0,0,1,1,2,1,1,0,0,0,1,1,2,1,0,0,0,0,0,0,1,2,1,1,1,2,1,2,1,1,1,1,1,2,0,0,0,0,0},
+		      {0,0,0,0,0,2,1,1,1,2,2,4,1,1,1,2,1,1,0,0,0,1,1,2,1,1,0,0,0,1,1,2,1,0,0,0,0,0,0,1,2,1,1,1,2,1,2,1,1,1,1,1,2,0,0,0,0,0},
 		      {1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,0,0,0,1,1,2,1,1,0,0,0,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,2,1,2,2,2,2,2,2,2,1,1,1,1,1},
 		      {1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1},
 		      {1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1},
@@ -25,9 +24,11 @@ class Maze extends JPanel {
 		      {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 	};
 	protected final static int tileSize=30;
+	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
 	protected final int pelletSize=6, pelletOffset=(tileSize-pelletSize)/2;
-	protected int eatenPellets=0;
+	protected int eatenPellets=0, powerupCount=1;
+	protected static int powerupLight=0;
 	protected boolean cherryExists=false;
 	protected static final Random rand=new Random();
 	private LinkedList coordinateTimer;
@@ -47,6 +48,8 @@ class Maze extends JPanel {
 		Graphics2D g2=(Graphics2D) g.create();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		
+		powerupLight++;
+		
 		for(int r=0;r<map.length;r++) {
 			for(int c=0;c<map[r].length;c++) {
 				int x=c*tileSize, y=r*tileSize;
@@ -61,6 +64,12 @@ class Maze extends JPanel {
 				else if(map[r][c]==3) {
 					g2.setColor(Color.RED);
 					g2.fillOval(x+cherryOffset, y+cherryOffset, cherrySize, cherrySize); 
+				}
+				else if(map[r][c]==4) {
+					if(powerupLight>30) powerupLight=0;
+					else if(powerupLight>15) continue;
+					g2.setColor(Color.GRAY);
+					g2.fillOval(x+powerupOffset, y+powerupOffset, powerupSize, powerupSize);
 				}
 			}
 		}
@@ -80,7 +89,7 @@ class Maze extends JPanel {
 	}
 	
 	protected final int minimumCherryDistance=20;
-	private int manhattanDistance(int x1,int y1,int x2,int y2) { return Math.abs(x1+y1-x2-y2); }
+	private int manhattanDistance(int x1,int y1,int x2,int y2) { return Math.abs(x1-x2)+Math.abs(y1-y2); }
 	private boolean in(int y,int lo,int hi) { return y>=lo && y<=hi; }
 	private boolean isUnallowed(int x, int y) {
 	    if (x == 4)  return in(y, 32, 39);
@@ -98,7 +107,7 @@ class Maze extends JPanel {
 	protected void spawnCherry(int playerX, int playerY) {
 		// get a random coordinate: if its empty, valid, and X away from player, place a cherry here
 		int r=rand.nextInt(map.length), c=rand.nextInt(map[r].length);
-		if(map[r][c]==0 && !isUnallowed(r,c) && manhattanDistance(playerX/tileSize,playerY/tileSize,r,c)>=minimumCherryDistance) {
+		if(map[r][c]==0 && !isUnallowed(r,c) && manhattanDistance(playerY/tileSize,playerX/tileSize,r,c)>=minimumCherryDistance) {
 			map[r][c]=3;
 			cherryExists=true;
 		}
@@ -107,7 +116,7 @@ class Maze extends JPanel {
 	protected void consume(int x, int y, int playerSize) {
 		int c=(x+playerSize/2)/tileSize;
 		int r=(y+playerSize/2)/tileSize;
-		if(r<0 || c<0 || r>map.length || c>map[r].length) return;
+		if(r<0 || c<0 || r>=map.length || c>=map[r].length) return;
 		if(map[r][c]==2) {
 			map[r][c]=0;
 			timer t=new timer(r,c,0);

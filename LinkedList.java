@@ -1,4 +1,3 @@
-package ex3Full;
 
 class Node {
 	protected Node next;

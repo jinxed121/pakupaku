@@ -1,4 +1,3 @@
-package ex3Full;
 
 class PriorityQueue {
 	int[] heapArr;

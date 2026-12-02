@@ -1,14 +1,13 @@
-package ex3Full;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
 @SuppressWarnings("serial")
 class GameFrame extends JFrame {
-	protected int playerX=(int)(35.5*Maze.tileSize), playerY=15*Maze.tileSize, playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY; // for map 2
+	protected int playerX=(int)(35.5*Maze.tileSize), playerY=15*Maze.tileSize, playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY; 
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
 	protected int pelletRespawnTimer=0, cherryRespawnTimer=0;
-	protected final int playerSize=27, playerSpeed=(int)(0.2*Maze.tileSize);
+	protected final int playerSize=25, playerSpeed=(int)(0.16*Maze.tileSize);
 //	private int redX=0, redY=0, blueX=0, blueY=0, yellowX=0, yellowY=0, pinkX=0, pinkY=0;
 	
 	protected JPanel board, player;
@@ -59,6 +58,7 @@ class GameFrame extends JFrame {
 			updateGame();
 			pelletRespawnTimer++; cherryRespawnTimer++;
 			player.repaint();
+		    Toolkit.getDefaultToolkit().sync(); // forces screen to refresh instantly instead of trying to optimize 
 		});
 		gameLoop.start();
 		
@@ -115,7 +115,7 @@ class GameFrame extends JFrame {
 	}
 	private void updatePlayer() {
 		syncDirection();
-		if((playerDX!=nextDX || playerDY!=nextDY) && !maze.isWallAtPixel(playerX+nextDX, playerY+nextDY, playerSize)) {
+		if((playerDX!=nextDX || playerDY!=nextDY) && !maze.isWallAtPixel(playerX+nextDX, playerY+nextDY, playerSize+2)) {
 			playerDX=nextDX;
 			playerDY=nextDY;
 			facingAngle=nextAngle;
@@ -134,7 +134,7 @@ class GameFrame extends JFrame {
 			if(!maze.cherryExists) maze.spawnCherry(playerX,playerY);
 			cherryRespawnTimer=0;
 		}
-		if(maze.isWallAtPixel(playerX, playerY, playerSize)) {
+		if(maze.isWallAtPixel(playerX, playerY, playerSize+2)) {
 			playerX-=playerDX;
 			playerY-=playerDY;
 			return true;

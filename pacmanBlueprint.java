@@ -1,4 +1,3 @@
-package ex3Full;
 import javax.swing.*;
 
 record timer(int r, int c, int time) {}
