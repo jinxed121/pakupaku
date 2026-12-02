@@ -31,7 +31,7 @@ class Maze extends JPanel {
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
 	protected final int pelletSize=6, pelletOffset=(tileSize-pelletSize)/2;
 	
-	protected int eatenPellets=0, powerupCount=1;
+	protected static int eatenPellets=0;
 	protected boolean cherryExists=false;
 	
 	protected static final Random rand=new Random();
@@ -118,6 +118,22 @@ class Maze extends JPanel {
 		}
 	} 
 	
+	
+	protected void spawnPowerup() { // find farthest ghost and queue the spawn 
+		int[] ghostDistances=new int[4];
+		for(int i=0;i<4;i++) {
+			ghostDistances[i]=manhattanDistance(playerEntity.x,playerEntity.y,ghosts[i].x,ghosts[i].y);
+		}
+		PriorityQueue ghostDistancesPQ=new PriorityQueue(ghostDistances);
+		int max=ghostDistancesPQ.getMax();
+		for(int i=0;i<4;i++) {
+			if(max==ghostDistances[i]) {
+				Rectangle ghost=ghosts[i].bounds();
+				powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a 3 second timer to respawn it		
+				break;
+			}
+		}
+	}
 	protected void consume() {
 		Rectangle player=playerEntity.bounds();
 		int c=(player.x+player.width/2)/tileSize;
@@ -134,22 +150,8 @@ class Maze extends JPanel {
 		}
 		else if(map[r][c]==4) {
 			map[r][c]=0;
-			powerupCount--;
 			pelletTimer.add(new timer(r,c,0)); // place pellet here next time instead
-			// find farthest ghost
-			int[] ghostDistances=new int[4];
-			for(int i=0;i<4;i++) {
-				ghostDistances[i]=manhattanDistance(playerEntity.x,playerEntity.y,ghosts[i].x,ghosts[i].y);
-			}
-			PriorityQueue ghostDistancesPQ=new PriorityQueue(ghostDistances);
-			int max=ghostDistancesPQ.getMax();
-			for(int i=0;i<4;i++) {
-				if(max==ghostDistances[i]) {
-					Rectangle ghost=ghosts[i].bounds();
-					powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a 3 second timer to respawn it		
-					break;
-				}
-			}
+			spawnPowerup();
 		}
 	}
 	
@@ -160,13 +162,20 @@ class Maze extends JPanel {
 		while(trav!=pelletTimer.tail) {
 			timer old=trav.data;
 			int r=old.r(), c=old.c();
-			timer current=new timer(r,c,old.time()+16); // increase timer by 16
-			trav.data=current; 
-			if(map[r][c]==0 && roll(current.time())) {
+			timer current;
+			if(map[r][c]==4) current=new timer(r,c,0); // if powerup is here, reset timer 
+			else current=new timer(r,c,old.time()+16); // increase timer by 16
+			trav.data=current;
+			if(map[r][c]==2) {
+				prev.next=trav.next; // just remove element
+				pelletTimer.length--;
+				trav=trav.next;
+			}
+			else if(map[r][c]==0 && roll(current.time())) {
 				map[r][c]=2;
 				prev.next=trav.next; // remove element
 				pelletTimer.length--;
-				trav=trav.next; 
+				trav=trav.next;
 			}
 			else {
 				prev=trav;
@@ -185,8 +194,7 @@ class Maze extends JPanel {
 			timer current=new timer(r,c,old.time()+16); // increase timer by 16
 			trav.data=current; 
 			if(current.time()>=3000) {
-				if(map[r][c]==3) cherryExists=false;
-				if(map[r][c]!=4) powerupCount++; 
+				if(map[r][c]==3) cherryExists=false; 
 				map[r][c]=4;
 				prev.next=trav.next; // remove element
 				powerupTimer.length--;

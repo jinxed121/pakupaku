@@ -7,6 +7,9 @@ class GameFrame extends JFrame {
 	protected int playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY;
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
 	protected int pelletRespawnTimer=0, cherryRespawnTimer=0;
+//	private final int totalPellets=617;
+	private final int totalPellets=50;
+	protected boolean secondPowerup=false, thirdPowerup=false;
 	protected final int playerSize=25, playerSpeed=(int)(0.18*Maze.tileSize);
 	protected Entity playerEntity, red, blue, yellow, pink;
 	
@@ -68,6 +71,14 @@ class GameFrame extends JFrame {
 				Rectangle dirty=old[i].union(all[i].bounds());
 				dirty.grow(Maze.tileSize, Maze.tileSize);
 				player.repaint(dirty);	
+			}
+			if(!thirdPowerup && Maze.eatenPellets>=3*totalPellets) {
+				maze.spawnPowerup();
+				thirdPowerup=true;
+			}
+			else if(!secondPowerup && Maze.eatenPellets>=totalPellets) {
+				maze.spawnPowerup();
+				secondPowerup=true;
 			}
 		    Toolkit.getDefaultToolkit().sync(); // forces screen to refresh instantly instead of trying to optimize 
 		});
