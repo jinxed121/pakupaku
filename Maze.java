@@ -4,6 +4,8 @@ import java.util.Random;
 
 @SuppressWarnings("serial")
 class Maze extends JPanel {
+	private final Entity playerEntity;
+	private final Entity[] ghosts;
 	private int[][] map= {
 		      {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 		      {1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1},
@@ -23,23 +25,29 @@ class Maze extends JPanel {
 		      {1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,2,2,2,2,2,2,2,2,2,2,2,2,1,1,0,0,0,0,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1},
 		      {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 	};
+	
 	protected final static int tileSize=30;
 	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
 	protected final int pelletSize=6, pelletOffset=(tileSize-pelletSize)/2;
+	
 	protected int eatenPellets=0, powerupCount=1;
-	protected static int powerupLight=0;
 	protected boolean cherryExists=false;
+	
 	protected static final Random rand=new Random();
-	private LinkedList coordinateTimer;
-	public Maze() {
+	
+	private LinkedList pelletTimer, powerupTimer;
+	public Maze(Entity playerEntity, Entity[] ghosts) {
+		this.playerEntity=playerEntity;
+		this.ghosts=ghosts;
 		setBackground(Color.BLACK);
 		setOpaque(true);
 		Dimension boardSize=new Dimension(map[0].length*tileSize, map.length*tileSize);
 		setAlignmentX(0.0f);
 		setAlignmentY(0.0f);
 		setPreferredSize(boardSize);
-		coordinateTimer=new LinkedList();
+		pelletTimer=new LinkedList();
+		powerupTimer=new LinkedList();
 	}
 	@Override 
 	protected void paintComponent(Graphics g) {
@@ -47,8 +55,6 @@ class Maze extends JPanel {
 		
 		Graphics2D g2=(Graphics2D) g.create();
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		
-		powerupLight++;
 		
 		for(int r=0;r<map.length;r++) {
 			for(int c=0;c<map[r].length;c++) {
@@ -66,8 +72,6 @@ class Maze extends JPanel {
 					g2.fillOval(x+cherryOffset, y+cherryOffset, cherrySize, cherrySize); 
 				}
 				else if(map[r][c]==4) {
-					if(powerupLight>30) powerupLight=0;
-					else if(powerupLight>15) continue;
 					g2.setColor(Color.GRAY);
 					g2.fillOval(x+powerupOffset, y+powerupOffset, powerupSize, powerupSize);
 				}
@@ -110,37 +114,58 @@ class Maze extends JPanel {
 		if(map[r][c]==0 && !isUnallowed(r,c) && manhattanDistance(playerY/tileSize,playerX/tileSize,r,c)>=minimumCherryDistance) {
 			map[r][c]=3;
 			cherryExists=true;
+			repaint();
 		}
 	} 
 	
-	protected void consume(int x, int y, int playerSize) {
-		int c=(x+playerSize/2)/tileSize;
-		int r=(y+playerSize/2)/tileSize;
+	protected void consume() {
+		Rectangle player=playerEntity.bounds();
+		int c=(player.x+player.width/2)/tileSize;
+		int r=(player.y+player.height/2)/tileSize;
 		if(r<0 || c<0 || r>=map.length || c>=map[r].length) return;
 		if(map[r][c]==2) {
 			map[r][c]=0;
-			timer t=new timer(r,c,0);
-			coordinateTimer.add(t);
+			pelletTimer.add(new timer(r,c,0));
 			eatenPellets++;
 		}
 		else if(map[r][c]==3) {
 			map[r][c]=0;
 			cherryExists=false;
 		}
+		else if(map[r][c]==4) {
+			map[r][c]=0;
+			powerupCount--;
+			pelletTimer.add(new timer(r,c,0)); // place pellet here next time instead
+			// find farthest ghost
+			int[] ghostDistances=new int[4];
+			for(int i=0;i<4;i++) {
+				ghostDistances[i]=manhattanDistance(playerEntity.x,playerEntity.y,ghosts[i].x,ghosts[i].y);
+			}
+			PriorityQueue ghostDistancesPQ=new PriorityQueue(ghostDistances);
+			int max=ghostDistancesPQ.getMax();
+			for(int i=0;i<4;i++) {
+				if(max==ghostDistances[i]) {
+					Rectangle ghost=ghosts[i].bounds();
+					powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a 3 second timer to respawn it		
+					break;
+				}
+			}
+		}
 	}
 	
 	private final double maxTime=1000; 
 	private boolean roll(int time) { return rand.nextDouble() < time/maxTime; }
 	protected void manageTimers() {
-		Node prev=coordinateTimer.head, trav=coordinateTimer.head.next;
-		while(trav!=coordinateTimer.tail) {
+		Node prev=pelletTimer.head, trav=prev.next;
+		while(trav!=pelletTimer.tail) {
 			timer old=trav.data;
-			timer current=new timer(old.r(),old.c(),old.time()+16); // increase timer by 16
+			int r=old.r(), c=old.c();
+			timer current=new timer(r,c,old.time()+16); // increase timer by 16
 			trav.data=current; 
-			if(map[old.r()][old.c()]==0 && roll(current.time())) {
-				map[old.r()][old.c()]=2;
+			if(map[r][c]==0 && roll(current.time())) {
+				map[r][c]=2;
 				prev.next=trav.next; // remove element
-				coordinateTimer.length--;
+				pelletTimer.length--;
 				trav=trav.next; 
 			}
 			else {
@@ -148,8 +173,32 @@ class Maze extends JPanel {
 				trav=trav.next;	
 			}
 		}
+		repaint();
+	}
+	
+	protected void managePowerups() {
+		Node prev=powerupTimer.head, trav=prev.next;
+		boolean modified=false;
+		while(trav!=powerupTimer.tail) {
+			timer old=trav.data;
+			int r=old.r(), c=old.c();
+			timer current=new timer(r,c,old.time()+16); // increase timer by 16
+			trav.data=current; 
+			if(current.time()>=3000) {
+				if(map[r][c]==3) cherryExists=false;
+				if(map[r][c]!=4) powerupCount++; 
+				map[r][c]=4;
+				prev.next=trav.next; // remove element
+				powerupTimer.length--;
+				modified=true;
+				trav=trav.next;
+			}
+			else {
+				prev=trav;
+				trav=trav.next;
+			}
+		}
+		if(modified) repaint();
 	}
 	
 }
-
-

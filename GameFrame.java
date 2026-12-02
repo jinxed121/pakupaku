@@ -4,17 +4,21 @@ import java.awt.event.*;
 
 @SuppressWarnings("serial")
 class GameFrame extends JFrame {
-	protected int playerX=(int)(35.5*Maze.tileSize), playerY=15*Maze.tileSize, playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY; 
+	protected int playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY;
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
 	protected int pelletRespawnTimer=0, cherryRespawnTimer=0;
-	protected final int playerSize=25, playerSpeed=(int)(0.16*Maze.tileSize);
-//	private int redX=0, redY=0, blueX=0, blueY=0, yellowX=0, yellowY=0, pinkX=0, pinkY=0;
+	protected final int playerSize=25, playerSpeed=(int)(0.18*Maze.tileSize);
+	protected Entity playerEntity, red, blue, yellow, pink;
 	
 	protected JPanel board, player;
 	private Maze maze;
-	
 	public GameFrame() {
-		maze=new Maze();
+		playerEntity=new Entity((int)(35.5*Maze.tileSize), 15*Maze.tileSize, new Rectangle(0,0,playerSize, playerSize));
+		red=new Entity(36*Maze.tileSize,6*Maze.tileSize,new Rectangle(0,0,20,20));
+		blue=new Entity(Maze.tileSize,Maze.tileSize,new Rectangle(0,0,20,20));
+		yellow=new Entity(Maze.tileSize,Maze.tileSize,new Rectangle(0,0,20,20));
+		pink=new Entity(34*Maze.tileSize,8*Maze.tileSize,new Rectangle(0,0,20,20));
+		maze=new Maze(playerEntity, new Entity[] {red,blue,yellow,pink});
 		Dimension boardSize=maze.getPreferredSize();
 		
 		player=new JPanel() {
@@ -27,7 +31,7 @@ class GameFrame extends JFrame {
 				
 				g2.setColor(Color.YELLOW);
 				int arcAngle=360-(2*mouthHalfAngle), startingAngle=facingAngle+mouthHalfAngle;
-				g2.fillArc(playerX, playerY, playerSize, playerSize, startingAngle, arcAngle);
+				g2.fillArc(playerEntity.x, playerEntity.y, playerSize, playerSize, startingAngle, arcAngle);
 				
 				g2.dispose();
 			}
@@ -55,9 +59,16 @@ class GameFrame extends JFrame {
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		
 		Timer gameLoop=new Timer(16, _ -> {
+			Entity[] all={playerEntity, red, blue, yellow, pink};
+			Rectangle[] old=new Rectangle[5];
+			for(int i=0;i<5;i++) old[i]=all[i].bounds();
 			updateGame();
 			pelletRespawnTimer++; cherryRespawnTimer++;
-			player.repaint();
+			for(int i=0;i<5;i++) {
+				Rectangle dirty=old[i].union(all[i].bounds());
+				dirty.grow(Maze.tileSize, Maze.tileSize);
+				player.repaint(dirty);	
+			}
 		    Toolkit.getDefaultToolkit().sync(); // forces screen to refresh instantly instead of trying to optimize 
 		});
 		gameLoop.start();
@@ -78,9 +89,9 @@ class GameFrame extends JFrame {
 			case KeyEvent.VK_S, KeyEvent.VK_DOWN -> Direction.down;
 			case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> Direction.right;
 			case KeyEvent.VK_A, KeyEvent.VK_LEFT -> Direction.left;
-			default -> null;
+			default -> Direction.none;
 		};
-		if(pressedDirection==null) return;
+		if(pressedDirection==Direction.none) return;
 		currentDirection=pressedDirection;
 	}
 	private void syncDirection() {
@@ -115,28 +126,29 @@ class GameFrame extends JFrame {
 	}
 	private void updatePlayer() {
 		syncDirection();
-		if((playerDX!=nextDX || playerDY!=nextDY) && !maze.isWallAtPixel(playerX+nextDX, playerY+nextDY, playerSize+2)) {
+		if((playerDX!=nextDX || playerDY!=nextDY) && !maze.isWallAtPixel(playerEntity.x+nextDX, playerEntity.y+nextDY, playerSize+2)) {
 			playerDX=nextDX;
 			playerDY=nextDY;
 			facingAngle=nextAngle;
 			mouthHalfAngle=45;
 		}
-		playerX+=playerDX;
-		playerY+=playerDY;
+		playerEntity.x+=playerDX;
+		playerEntity.y+=playerDY;
 	}
 	private boolean updateMaze() {
-		maze.consume(playerX, playerY, playerSize);
-		if(pelletRespawnTimer>=100) {
+		maze.consume();
+		if(pelletRespawnTimer>=100) { // every 1.6 seconds 
 			maze.manageTimers();
 			pelletRespawnTimer=0;
 		}
-		if(cherryRespawnTimer>=62.5) { // 62.5: 1 second; 125: 2 seconds; 250: 4 seconds
-			if(!maze.cherryExists) maze.spawnCherry(playerX,playerY);
+		if(cherryRespawnTimer>=62.5) { // every 1 second
+			if(!maze.cherryExists) maze.spawnCherry(playerEntity.x,playerEntity.y);
 			cherryRespawnTimer=0;
 		}
-		if(maze.isWallAtPixel(playerX, playerY, playerSize+2)) {
-			playerX-=playerDX;
-			playerY-=playerDY;
+		maze.managePowerups();
+		if(maze.isWallAtPixel(playerEntity.x, playerEntity.y, playerSize+2)) {
+			playerEntity.x-=playerDX;
+			playerEntity.y-=playerDY;
 			return true;
 		}
 		return false;
