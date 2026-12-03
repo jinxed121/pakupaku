@@ -2,7 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-@SuppressWarnings("serial")
+@SuppressWarnings(" serial")
 class GameFrame extends JFrame {
 	protected int playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY;
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
