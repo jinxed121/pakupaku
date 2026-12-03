@@ -104,7 +104,7 @@ public class Frame extends JFrame{
 		gameLoop=new Timer(16,e->{
 //			normalMove.play();
 			updateGame();
-			if(redX/tileSize==playerX/tileSize&&playerY/tileSize==redY/tileSize||pinkX/tileSize==playerX&&pinkY==playerY) GameOver();
+			if(redX/tileSize==playerX/tileSize&&playerY/tileSize==redY/tileSize||pinkX/tileSize==playerX/tileSize&&pinkY/tileSize==playerY/tileSize) GameOver();
 			pac.repaint();
 			red.repaint();
 			pink.repaint();
