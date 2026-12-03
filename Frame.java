@@ -8,7 +8,7 @@ public class Frame extends JFrame{
 	private int playerSize=20;
 	private int tileSize=maze.tileSize,cornerTolerance=20;
 	private int playerX=35*tileSize,playerY=15*tileSize;
-	int playerVX=0,playerVY=0,speed=4,redSpeed=3;
+	int playerVX=0,playerVY=0,speed=4,redSpeed=2;
 	private int startAngle=35,baseAngle=300,arcAngle=300,fillArc=360,cnt=0;
 	private int redX=36*tileSize,redY=6*tileSize;
 	private int pinkX=34*tileSize,pinkY=8*tileSize;
@@ -103,6 +103,8 @@ public class Frame extends JFrame{
 		Timer time=new Timer(16,e->{
 			normalMove.play();
 			updateGame();
+			if(!Redpath.isEmpty()) UpdateRed();
+//			if(!pinkpath.isEmpty()) Updatepink(); 
 			pac.repaint();
 			red.repaint();
 			pink.repaint();
@@ -111,17 +113,19 @@ public class Frame extends JFrame{
 		addKeyListener(new KeyAdapter() {
 			public void keyPressed(KeyEvent e) { handleKey(e.getKeyCode());}
 		});
+		Timer ghostTimer=new Timer(250,e->{
+			RedFind();
+//			PinkFind();
+		});
+		ghostTimer.start();
 		setFocusable(true);
 	}
 	private boolean opening=true,closing=false;
 	// Update Game
 	private void updateGame() {
-		FindTarget();
-		if((redX!=playerX||redY!=playerY)) RedFind();
-		if(!Redpath.isEmpty()) UpdateRed();
-		if((pinkX!=targetPinkX||pinkY!=targetPinkY)) PinkFind();
-		if(!pinkpath.isEmpty()) Updatepink();
 		updatePlayer();
+		UpdateRed();
+		Updatepink();
 		cnt++;
 		
 	}
@@ -303,16 +307,14 @@ public class Frame extends JFrame{
 	//PINK GHOST
 	// Movement of pink ghost
 	int targetPinkX=playerX,targetPinkY=playerY;
-	public void FindTarget() {
-		if(dir==Directions.UP) targetPinkY=playerY-4;
-		if(dir==Directions.DOWN) targetPinkY=playerY+4;
-		if(dir==Directions.LEFT) targetPinkX=playerX-4;
-		if(dir==Directions.RIGHT) targetPinkX=playerX+4;
-	}
 	// find player
 	boolean[][] PinkVis=new boolean[maze.col+1][maze.row+1];
 	Point[][] PinkParents=new Point[maze.col+1][maze.row+1];
 	private void PinkFind() {
+		if(dir==Directions.UP) targetPinkY=playerY-4;
+		if(dir==Directions.DOWN) targetPinkY=playerY+4;
+		if(dir==Directions.LEFT) targetPinkX=playerX-4;
+		if(dir==Directions.RIGHT) targetPinkX=playerX+4;
 		System.out.println(pinkX/tileSize+" "+pinkY/tileSize);
 		if(targetPinkX/tileSize>=maze.col||targetPinkX/tileSize<0||targetPinkY/tileSize>=maze.row||targetPinkY/tileSize<0) return;
 		if(pinkX/tileSize==(targetPinkX)/tileSize&&pinkY/tileSize == (targetPinkY)/tileSize) {
