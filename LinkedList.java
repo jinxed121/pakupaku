@@ -1,33 +1,22 @@
 
-class Node {
-	protected Node next;
+class TimerNode {
+	protected TimerNode next;
 	protected timer data;
-	public Node(timer data, Node next){
+	public TimerNode(timer data, TimerNode next){
 		this.data=data;
 		this.next=next;
 	}
 }
 
 class LinkedList { 
-	protected Node tail=new Node(null,null);
-	protected Node head=new Node(null,tail);
+	protected TimerNode head=new TimerNode(null,null);
 	protected int length=0;
 	
-	private Node travAt(int index) {
-		Node trav=head.next;
-		for(int travIn=0;travIn<index;travIn++) { trav=trav.next; }
-		return trav;
-	}
-	
-	public boolean isEmpty() { return head.next==tail; }
+	public boolean isEmpty() { return head.next==null; }
 	
 	public void add(timer data) {
-		Node newNode=new Node(data,tail);
-		if(isEmpty()) head.next=(newNode);
-		else {
-			Node trav=travAt(length-1);
-			trav.next=(newNode);
-		}
+		TimerNode newNode=new TimerNode(data,head.next);
+		head.next=newNode;
 		length++;
 	}
 	
