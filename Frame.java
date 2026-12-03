@@ -12,6 +12,7 @@ public class Frame extends JFrame{
 	private int startAngle=35,baseAngle=300,arcAngle=300,fillArc=360,cnt=0;
 	private int redX=36*tileSize,redY=6*tileSize;
 	private int pinkX=34*tileSize,pinkY=8*tileSize;
+	private int yellowX=36*tileSize,yellowY=8*tileSize;
 	private SoundEffect normalMove=new SoundEffect("LagTrain.wav");
 	enum Directions {UP,DOWN,LEFT,RIGHT,NONE};
 	Directions dir=Directions.RIGHT;
@@ -63,14 +64,14 @@ public class Frame extends JFrame{
 			}
 		};
 		JPanel yellow=new JPanel() {
-			int[] xPoints = {36*tileSize,36*tileSize-10, 36*tileSize+10};
-			int[] yPoints = {8*tileSize,8*tileSize+20,8*tileSize+20};
 			
 			@Override
 			protected void paintComponent(Graphics g) {
+				int[] xPoints = {yellowX-10+tileSize/2,yellowX+10+tileSize/2, yellowX+tileSize/2};
+				int[] yPoints = {yellowY+20,yellowY+20,yellowY};
 				super.paintComponent(g);
 				Graphics2D g2= (Graphics2D) g;
-				g2.setColor(Color.yellow);
+				g2.setColor(Color.green);
 				g2.fillPolygon(xPoints, yPoints, 3);
 			}
 		};
@@ -89,14 +90,14 @@ public class Frame extends JFrame{
 		pac.setOpaque(false);
 		red.setOpaque(false);
 		pink.setOpaque(false);
-//		yellow.setOpaque(false);
+		yellow.setOpaque(false);
 //		blue.setOpaque(false);
 		p.setBackground(Color.black);
 		p.setOpaque(true);
 		p.setLayout(new OverlayLayout(p));
 		p.add(pac);
 		p.add(red);
-//		p.add(yellow);
+		p.add(yellow);
 //		p.add(blue);
 		p.add(pink);
 		p.add(maze);
@@ -104,7 +105,7 @@ public class Frame extends JFrame{
 		gameLoop=new Timer(16,e->{
 //			normalMove.play();
 			updateGame();
-			if(redX/tileSize==playerX/tileSize&&playerY/tileSize==redY/tileSize||pinkX/tileSize==playerX/tileSize&&pinkY/tileSize==playerY/tileSize) GameOver();
+//			if(GetCaught()) GameOver();
 			pac.repaint();
 			red.repaint();
 			pink.repaint();
@@ -115,7 +116,8 @@ public class Frame extends JFrame{
 		});
 		ghostTimer=new Timer(250,e->{
 			RedFind();
-			PinkFind();
+			if(pinkX!=targetPinkX||pinkY!=targetPinkY) PinkFind();
+			YellowFind();
 		});
 		ghostTimer.start();
 		setFocusable(true);
@@ -126,8 +128,12 @@ public class Frame extends JFrame{
 		updatePlayer();
 		if(!Redpath.isEmpty()) UpdateRed();
 		if(!pinkpath.isEmpty()) Updatepink();
+		if(!yellowpath.isEmpty()) Updateyellow();
 		cnt++;
 		
+	}
+	private boolean GetCaught() {
+		return redX/tileSize==playerX/tileSize&&playerY/tileSize==redY/tileSize||pinkX/tileSize==playerX/tileSize&&pinkY/tileSize==playerY/tileSize||yellowX==playerX&&yellowY==playerY;
 	}
 	//Mouth Animation
 	private void updateMouthAnimation() {
@@ -483,6 +489,123 @@ public class Frame extends JFrame{
 		if(pinkX==tar.x&&pinkY==tar.y) pinkpath.pop();
 	}
 	
+	
+	
+	
+	
+	//YELLOW GHOST
+	// Movement of pink ghost
+		int targetYellowX=playerX,targetYellowY=playerY;
+		// find player
+		boolean[][] yellowVis=new boolean[maze.col+1][maze.row+1];
+		Point[][] yellowParents=new Point[maze.col+1][maze.row+1];
+		private void YellowFind() {
+			Queue yellowStore=new Queue();
+			targetYellowX=playerX; targetYellowY=playerY;
+			double dis=(Math.sqrt(((playerX-yellowX)*(playerX-yellowX)+(playerY-yellowY)*(playerY-yellowY)))/tileSize);
+			if(dis<=8) { targetYellowX=tileSize;targetYellowY=15*tileSize;}
+			System.out.println(dis);
+			if(yellowX/tileSize==(targetYellowX)/tileSize&&yellowY/tileSize == (targetYellowY)/tileSize) {
+				yellowpath.push((targetYellowX / tileSize) * tileSize,(targetYellowY/ tileSize) * tileSize);
+				return;
+			}
+			yellowStore.enqueue(yellowX, yellowY);
+		    yellowVis[yellowX/tileSize][yellowY/tileSize] = true;		
+//			Sysem.out.println("helloz");
+			while(!yellowStore.isEmpty()) {
+				int x=yellowStore.peek()[0],y=yellowStore.peek()[1];
+				int Ix=x/tileSize,Iy=y/tileSize;
+//				System.out.println("In Queue: ");
+//				yellowStore.display();
+				yellowStore.dequeue();
+				Point l=new Point(x-tileSize,y);
+				Point r=new Point(x+tileSize,y);
+				Point d=new Point(x,y+tileSize);
+				Point u=new Point(x,y-tileSize);
+//				System.out.println("for this point: "+Ix+" "+Iy );
+//				System.out.println("for left: "+l.x/tileSize+" "+l.y/tileSize+" "+yellowVis[l.x/tileSize][l.y/tileSize]+" "+maze.isWallAtPixel(l.x, l.y, playerSize,playerSize));
+//				System.out.println("for right: "+r.x/tileSize+" "+r.y/tileSize+yellowVis[r.x/tileSize][r.y/tileSize]+" "+maze.isWallAtPixel(r.x, r.y, playerSize,playerSize));
+//				System.out.println("for up: "+u.x/tileSize+" "+u.y/tileSize+yellowVis[u.x/tileSize][u.y/tileSize]+" "+maze.isWallAtPixel(u.x, u.y, playerSize,playerSize));
+//				System.out.println("for down: "+d.x/tileSize+" "+d.y/tileSize+yellowVis[d.x/tileSize][d.y/tileSize]+" "+maze.isWallAtPixel(d.x, d.y, playerSize,playerSize));
+//				System.out.println("Enter points: ");
+				if(Ix==((targetYellowX)/tileSize)&&Iy==((targetYellowY)/tileSize)) break;
+				if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!maze.isWallAtPixel(l.x, l.y, playerSize,playerSize)&&!yellowVis[l.x/tileSize][l.y/tileSize]) {
+					int Cx=l.x/tileSize,Cy=l.y/tileSize;
+//					System.out.println("for left: "+Cx+" "+Cy+" ");
+					yellowStore.enqueue(l.x, l.y);
+					yellowParents[Cx][Cy]=new Point(Ix,Iy);
+					yellowVis[Cx][Cy]=true;
+				}
+				if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!yellowVis[r.x/tileSize][r.y/tileSize]&&!maze.isWallAtPixel(r.x, r.y, playerSize,playerSize)) {
+					yellowStore.enqueue(r.x, r.y);
+					int Cx=r.x/tileSize,Cy=r.y/tileSize;
+//					System.out.println("for right: "+Cx+" "+Cy+" ");
+					yellowParents[Cx][Cy]=new Point(Ix,Iy);
+					yellowVis[Cx][Cy]=true;
+				}
+				if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!yellowVis[u.x/tileSize][u.y/tileSize]&&!maze.isWallAtPixel(u.x, u.y, playerSize,playerSize)) {
+					yellowStore.enqueue(u.x, u.y);
+					int Cx=u.x/tileSize,Cy=u.y/tileSize;
+//					System.out.println("for upper: "+Cx+" "+Cy+" ");
+					yellowParents[Cx][Cy]=new Point(Ix,Iy);
+					yellowVis[Cx][Cy]=true;
+				}
+				if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!yellowVis[d.x/tileSize][d.y/tileSize]&&!maze.isWallAtPixel(d.x, d.y, playerSize,playerSize)) {
+					yellowStore.enqueue(d.x, d.y);
+					int Cx=d.x/tileSize,Cy=d.y/tileSize;
+//					System.out.println("for lower: "+Cx+" "+Cy+" ");
+					yellowParents[Cx][Cy]=new Point(Ix,Iy);
+					yellowVis[Cx][Cy]=true;
+				}
+			}
+			yellowFollowing();
+			for(int i=0;i<yellowVis.length;i++) {
+				for(int j=0;j<yellowVis[i].length;j++) yellowVis[i][j]=false;
+			}
+			for(int z=0;z<maze.col;z++) {
+				for(int k=0;k<maze.row;k++) yellowParents[z][k]=null;
+			}
+		}
+		// yellowStore the path
+		Stack yellowpath=new Stack();
+		private void yellowFollowing() {
+			int i=(targetYellowX)/tileSize,j=(targetYellowY)/tileSize;
+			if(i<0||i>= maze.col||j<0||j>=maze.row) return;
+			if(yellowParents[i][j]==null) return;
+			int CyellowX=yellowX/tileSize,CyellowY=yellowY/tileSize;
+//			System.out.println("Start Following: ");
+//			System.out.println("coord of yellow:"+CyellowX+" "+CyellowY);
+			yellowpath.push(((targetYellowX) / tileSize) * tileSize,((targetYellowY) / tileSize) * tileSize);
+			while(yellowParents[i][j].x!=CyellowX||yellowParents[i][j].y!=CyellowY) {
+				yellowpath.push(yellowParents[i][j].x*tileSize,yellowParents[i][j].y*tileSize);
+				int oriI=i,oriJ=j;
+//				System.out.println(yellowParents[i][j].x+" "+yellowParents[i][j].y);
+				i=yellowParents[oriI][oriJ].x;
+				j=yellowParents[oriI][oriJ].y;
+			}
+			
+//			path.display();
+		}
+		// start moving
+		private void Updateyellow() {
+			if(yellowpath.isEmpty()) return;
+			Point tar=new Point(yellowpath.peek()[0],yellowpath.peek()[1]);
+//			System.out.println(tar.x/tileSize+" "+tar.y/tileSize);
+
+			if(yellowX<tar.x) {
+				yellowX=Math.min(yellowX+redSpeed,tar.x);
+			}
+			else if(yellowX>tar.x) {
+				yellowX=Math.max(yellowX-redSpeed,tar.x);
+			}
+			else if(yellowY<tar.y) {
+				yellowY=Math.min(yellowY+redSpeed,tar.y);
+			}
+			else if(yellowY>tar.y) {
+				yellowY=Math.max(yellowY-redSpeed,tar.y);
+			}
+			if(yellowX==tar.x&&yellowY==tar.y) yellowpath.pop();
+		}
 	public static void main(String args[]) {
 		Frame f=new Frame();
 		f.setVisible(true);
