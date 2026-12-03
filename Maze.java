@@ -149,23 +149,25 @@ class Maze extends JPanel {
 		}
 		else if(map[r][c]==4) {
 			map[r][c]=0;
-			pelletTimer.add(new timer(r,c,0)); // place pellet here next time instead
+			if(!isUnallowed(r,c)) pelletTimer.add(new timer(r,c,0)); // place pellet here next time instead
 			spawnPowerup();
+			activatePowerup();
 		}
 	}
 	
-	private final double maxTime=1000; 
+	private final double maxTime=500000; 
+	private final int pelletPowerupTimer=250;
 	private boolean roll(int time) { return rand.nextDouble() < time/maxTime; }
-	protected void manageTimers() {
+	protected void managePelletRespawn() {
 		Node prev=pelletTimer.head, trav=prev.next;
 		while(trav!=pelletTimer.tail) {
 			timer old=trav.data;
 			int r=old.r(), c=old.c();
 			timer current;
 			if(map[r][c]==4) current=new timer(r,c,0); // if powerup is here, reset timer 
-			else current=new timer(r,c,old.time()+16); // increase timer by 16
+			else current=new timer(r,c,old.time()+pelletPowerupTimer); // increase timer by pelletPowerupTimer
 			trav.data=current;
-			if(map[r][c]==2) {
+			if(map[r][c]==2) { // case when powerup despawns but there was already a pellet at map[r][c]
 				prev.next=trav.next; // just remove element
 				pelletTimer.length--;
 				trav=trav.next;
@@ -190,9 +192,9 @@ class Maze extends JPanel {
 		while(trav!=powerupTimer.tail) {
 			timer old=trav.data;
 			int r=old.r(), c=old.c();
-			timer current=new timer(r,c,old.time()+16); // increase timer by 16
+			timer current=new timer(r,c,old.time()+pelletPowerupTimer); // increase timer by pelletPowerupTimer
 			trav.data=current; 
-			if(current.time()>=3000) {
+			if(current.time()>=5000) { // respawn after 5 seconds 
 				if(map[r][c]==3) cherryExists=false; 
 				map[r][c]=4;
 				prev.next=trav.next; // remove element
@@ -207,5 +209,7 @@ class Maze extends JPanel {
 		}
 		if(modified) repaint();
 	}
-	
+	protected void activatePowerup() {
+		// swap ghosts to rng movement at intersections
+	}
 }

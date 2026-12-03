@@ -6,12 +6,11 @@ import java.awt.event.*;
 class GameFrame extends JFrame {
 	protected int playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY;
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
-	protected int pelletRespawnTimer=0, cherryRespawnTimer=0;
-//	private final int totalPellets=617;
-	private final int totalPellets=50;
+	private final int totalPellets=617;
 	protected boolean secondPowerup=false, thirdPowerup=false;
 	protected final int playerSize=25, playerSpeed=(int)(0.18*Maze.tileSize);
 	protected Entity playerEntity, red, blue, yellow, pink;
+	protected Timer gameLoop, pelletPowerupLoop, cherryLoop;
 	
 	protected JPanel board, player;
 	private Maze maze;
@@ -61,12 +60,11 @@ class GameFrame extends JFrame {
 		setResizable(false);
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		
-		Timer gameLoop=new Timer(16, _ -> {
+		gameLoop=new Timer(16, _ -> {
 			Entity[] all={playerEntity, red, blue, yellow, pink};
 			Rectangle[] old=new Rectangle[5];
 			for(int i=0;i<5;i++) old[i]=all[i].bounds();
 			updateGame();
-			pelletRespawnTimer++; cherryRespawnTimer++;
 			for(int i=0;i<5;i++) {
 				Rectangle dirty=old[i].union(all[i].bounds());
 				dirty.grow(Maze.tileSize, Maze.tileSize);
@@ -82,7 +80,16 @@ class GameFrame extends JFrame {
 			}
 		    Toolkit.getDefaultToolkit().sync(); // forces screen to refresh instantly instead of trying to optimize 
 		});
+		pelletPowerupLoop=new Timer(250, _ -> {
+			maze.managePelletRespawn();
+			maze.managePowerups();
+		});
+		cherryLoop=new Timer(3000, _ -> {
+			if(!maze.cherryExists) maze.spawnCherry(playerEntity.x,playerEntity.y);
+		});
 		gameLoop.start();
+		pelletPowerupLoop.start();
+		cherryLoop.start();
 		
 		addKeyListener(new KeyAdapter() {
 			@Override
@@ -148,15 +155,6 @@ class GameFrame extends JFrame {
 	}
 	private boolean updateMaze() {
 		maze.consume();
-		if(pelletRespawnTimer>=100) { // every 1.6 seconds 
-			maze.manageTimers();
-			pelletRespawnTimer=0;
-		}
-		if(cherryRespawnTimer>=62.5) { // every 1 second
-			if(!maze.cherryExists) maze.spawnCherry(playerEntity.x,playerEntity.y);
-			cherryRespawnTimer=0;
-		}
-		maze.managePowerups();
 		if(maze.isWallAtPixel(playerEntity.x, playerEntity.y, playerSize+2)) {
 			playerEntity.x-=playerDX;
 			playerEntity.y-=playerDY;
