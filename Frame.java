@@ -8,7 +8,7 @@ public class Frame extends JFrame{
 	private int playerSize=20;
 	private int tileSize=maze.tileSize,cornerTolerance=20;
 	private int playerX=35*tileSize,playerY=15*tileSize;
-	int playerVX=0,playerVY=0,speed=4,redSpeed=2;
+	int playerVX=0,playerVY=0,speed=4,redSpeed=3;
 	private int startAngle=35,baseAngle=300,arcAngle=300,fillArc=360,cnt=0;
 	private int redX=36*tileSize,redY=6*tileSize;
 	private int pinkX=34*tileSize,pinkY=8*tileSize;
@@ -50,7 +50,6 @@ public class Frame extends JFrame{
 			}
 		};
 		JPanel pink=new JPanel() {
-			
 			@Override
 			protected void paintComponent(Graphics g) {
 				int[] xPoints = {pinkX-10+tileSize/2,pinkX+10+tileSize/2, pinkX+tileSize/2};
@@ -103,8 +102,6 @@ public class Frame extends JFrame{
 		Timer time=new Timer(16,e->{
 			normalMove.play();
 			updateGame();
-			if(!Redpath.isEmpty()) UpdateRed();
-//			if(!pinkpath.isEmpty()) Updatepink(); 
 			pac.repaint();
 			red.repaint();
 			pink.repaint();
@@ -115,7 +112,7 @@ public class Frame extends JFrame{
 		});
 		Timer ghostTimer=new Timer(250,e->{
 			RedFind();
-//			PinkFind();
+			PinkFind();
 		});
 		ghostTimer.start();
 		setFocusable(true);
@@ -124,8 +121,8 @@ public class Frame extends JFrame{
 	// Update Game
 	private void updateGame() {
 		updatePlayer();
-		UpdateRed();
-		Updatepink();
+		if(!Redpath.isEmpty()) UpdateRed();
+		if(!pinkpath.isEmpty()) Updatepink();
 		cnt++;
 		
 	}
