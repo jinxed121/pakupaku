@@ -17,6 +17,8 @@ public class Frame extends JFrame{
 	Directions dir=Directions.NONE;
 	Queue Redstore=new Queue();
 	Queue PinkStore=new Queue();
+	Timer ghostTimer;
+	Timer gameLoop;
 	public Frame() {
 		this.setIconImage((new ImageIcon("pac.jpg")).getImage());
 		setSize(maze.col*tileSize+20,maze.row*tileSize+40);
@@ -99,20 +101,21 @@ public class Frame extends JFrame{
 		p.add(pink);
 		p.add(maze);
 		add(p);
-		Timer time=new Timer(16,e->{
+		gameLoop=new Timer(16,e->{
 			normalMove.play();
 			updateGame();
+			if(redX/tileSize==playerX/tileSize&&playerY/tileSize==redY/tileSize) GameOver();
 			pac.repaint();
 			red.repaint();
 			pink.repaint();
 		});
-		time.start();
+		gameLoop.start();
 		addKeyListener(new KeyAdapter() {
 			public void keyPressed(KeyEvent e) { handleKey(e.getKeyCode());}
 		});
-		Timer ghostTimer=new Timer(250,e->{
+		ghostTimer=new Timer(250,e->{
 			RedFind();
-			PinkFind();
+//			PinkFind();
 		});
 		ghostTimer.start();
 		setFocusable(true);
@@ -122,14 +125,14 @@ public class Frame extends JFrame{
 	private void updateGame() {
 		updatePlayer();
 		if(!Redpath.isEmpty()) UpdateRed();
-		if(!pinkpath.isEmpty()) Updatepink();
+//		if(!pinkpath.isEmpty()) Updatepink();
 		cnt++;
 		
 	}
 	//Mouth Animation
 	private void updateMouthAnimation() {
 		if(cnt%10==0) {
-			if(opening) {baseAngle=arcAngle;opening=false; closing=true;}
+			if(opening) {baseAngle=arcAngle; opening=false; closing=true;}
 			else {baseAngle=fillArc; closing=false; opening=true;}
 		}
 	}
@@ -194,14 +197,17 @@ public class Frame extends JFrame{
 			startAngle=30;
 		}
 	}
+	public void GameOver() {
+		gameLoop.stop();
+		ghostTimer.stop();
+	}
 	
 	
 	
 	
 	
-	
-	
-	// Movement of ghost red ghost
+	//RED GHOST
+	// Movement of red ghost
 	// find player
 	boolean[][] vis=new boolean[maze.col+1][maze.row+1];
 	Point[][] parents=new Point[maze.col+1][maze.row+1];
