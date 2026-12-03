@@ -17,6 +17,7 @@ class GameFrame extends JFrame {
 	Scoreboard SB;
 	
 	protected JPanel board, player;
+	private final JLabel hud=new JLabel();
 	private Maze maze;
 	
 	public GameFrame(String playerName, Scoreboard SB) {
@@ -61,8 +62,15 @@ class GameFrame extends JFrame {
 
 		board.add(player);
 		board.add(maze);
-
+		
 		add(board);
+
+		hud.setOpaque(true);
+		hud.setBackground(Color.BLACK);
+		hud.setForeground(Color.WHITE);
+		hud.setFont(new Font("Monospaced", Font.BOLD, 16));
+		add(hud, BorderLayout.NORTH);
+		
 		pack();
 		setLocationRelativeTo(null);
 		setResizable(false);
@@ -148,6 +156,7 @@ class GameFrame extends JFrame {
 	
 	private void updateGame() {
 		updatePlayer();
+		updateHUD();
 		if(!updateMaze()) updateMouth();
 	}
 	private void updatePlayer() {
@@ -178,4 +187,20 @@ class GameFrame extends JFrame {
 		else if (mouthHalfAngle<=0) mouthHalfAngle=0;
 		else playerMouthSpeed=-playerMouthSpeed; 
 	}
+	
+	private void updateHUD() {
+		hud.setText("  Score: "+maze.score);
+	}
+	
+	
+//	private void gameOver() {
+//		gameLoop.stop();
+//		pelletPowerupLoop.stop();
+//		cherryLoop.stop();
+////		ghostTimer.stop();
+//		ScoreEntry entry=new ScoreEntry(playerName, maze.score);
+//		SB.add(entry);
+//		new EndScreen(SB, entry).setVisible(true);
+//		dispose();
+//	}
 }

@@ -34,9 +34,13 @@ class Maze extends JPanel {
 	protected static int eatenPellets=0;
 	protected boolean cherryExists=false;
 	
+	protected int score=0;
+	protected final int pelletPoints=10, cherryPoints=1000;
+	
 	protected static final Random rand=new Random();
 	
 	private LinkedList pelletTimer, powerupTimer;
+	
 	public Maze(Entity playerEntity, Entity[] ghosts) {
 		this.playerEntity=playerEntity;
 		this.ghosts=ghosts;
@@ -142,10 +146,12 @@ class Maze extends JPanel {
 			map[r][c]=0;
 			pelletTimer.add(new timer(r,c,0));
 			eatenPellets++;
+			score+=pelletPoints;
 		}
 		else if(map[r][c]==3) {
 			map[r][c]=0;
 			cherryExists=false;
+			score+=cherryPoints;
 		}
 		else if(map[r][c]==4) {
 			map[r][c]=0;
@@ -159,8 +165,8 @@ class Maze extends JPanel {
 	private final int pelletPowerupTimer=250;
 	private boolean roll(int time) { return rand.nextDouble() < time/maxTime; }
 	protected void managePelletRespawn() {
-		Node prev=pelletTimer.head, trav=prev.next;
-		while(trav!=pelletTimer.tail) {
+		TimerNode prev=pelletTimer.head, trav=prev.next;
+		while(trav!=null) {
 			timer old=trav.data;
 			int r=old.r(), c=old.c();
 			timer current;
@@ -187,9 +193,9 @@ class Maze extends JPanel {
 	}
 	
 	protected void managePowerups() {
-		Node prev=powerupTimer.head, trav=prev.next;
+		TimerNode prev=powerupTimer.head, trav=prev.next;
 		boolean modified=false;
-		while(trav!=powerupTimer.tail) {
+		while(trav!=null) {
 			timer old=trav.data;
 			int r=old.r(), c=old.c();
 			timer current=new timer(r,c,old.time()+pelletPowerupTimer); // increase timer by pelletPowerupTimer
