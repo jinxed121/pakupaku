@@ -13,6 +13,7 @@ public class Frame extends JFrame{
 	private int redX=36*tileSize,redY=6*tileSize;
 	private int pinkX=34*tileSize,pinkY=8*tileSize;
 	private int yellowX=36*tileSize,yellowY=8*tileSize;
+	private int blueX=38*tileSize,blueY=8*tileSize;
 	private SoundEffect normalMove=new SoundEffect("LagTrain.wav");
 	enum Directions {UP,DOWN,LEFT,RIGHT,NONE};
 	Directions dir=Directions.RIGHT;
@@ -76,11 +77,11 @@ public class Frame extends JFrame{
 			}
 		};
 		JPanel blue=new JPanel() {
-			int[] xPoints = {38*tileSize,38*tileSize-10, 38*tileSize+10};
-			int[] yPoints = {8*tileSize,8*tileSize+20,8*tileSize+20};
 			
 			@Override
 			protected void paintComponent(Graphics g) {
+				int[] xPoints = {blueX-10+tileSize/2,blueX+10+tileSize/2, blueX+tileSize/2};
+				int[] yPoints = {blueY+20,blueY+20,blueY};
 				super.paintComponent(g);
 				Graphics2D g2= (Graphics2D) g;
 				g2.setColor(Color.blue);
@@ -91,14 +92,14 @@ public class Frame extends JFrame{
 		red.setOpaque(false);
 		pink.setOpaque(false);
 		yellow.setOpaque(false);
-//		blue.setOpaque(false);
+		blue.setOpaque(false);
 		p.setBackground(Color.black);
 		p.setOpaque(true);
 		p.setLayout(new OverlayLayout(p));
 		p.add(pac);
 		p.add(red);
 		p.add(yellow);
-//		p.add(blue);
+		p.add(blue);
 		p.add(pink);
 		p.add(maze);
 		add(p);
@@ -109,6 +110,8 @@ public class Frame extends JFrame{
 			pac.repaint();
 			red.repaint();
 			pink.repaint();
+			blue.repaint();
+			yellow.repaint();
 		});
 		gameLoop.start();
 		addKeyListener(new KeyAdapter() {
@@ -116,8 +119,9 @@ public class Frame extends JFrame{
 		});
 		ghostTimer=new Timer(250,e->{
 			RedFind();
-			if(pinkX!=targetPinkX||pinkY!=targetPinkY) PinkFind();
+			PinkFind();
 			YellowFind();
+			BlueFind();
 		});
 		ghostTimer.start();
 		setFocusable(true);
@@ -126,9 +130,11 @@ public class Frame extends JFrame{
 	// Update Game
 	private void updateGame() {
 		updatePlayer();
+		
 		if(!Redpath.isEmpty()) UpdateRed();
 		if(!pinkpath.isEmpty()) Updatepink();
 		if(!yellowpath.isEmpty()) Updateyellow();
+		if(!bluepath.isEmpty()) Updateblue();
 		cnt++;
 		
 	}
@@ -493,18 +499,17 @@ public class Frame extends JFrame{
 	
 	
 	
-	//YELLOW GHOST
-	// Movement of pink ghost
-		int targetYellowX=playerX,targetYellowY=playerY;
-		// find player
+	//GREEN GHOST
+	int targetYellowX=playerX,targetYellowY=playerY;
+	// find player
 		boolean[][] yellowVis=new boolean[maze.col+1][maze.row+1];
 		Point[][] yellowParents=new Point[maze.col+1][maze.row+1];
 		private void YellowFind() {
 			Queue yellowStore=new Queue();
 			targetYellowX=playerX; targetYellowY=playerY;
-			double dis=(Math.sqrt(((playerX-yellowX)*(playerX-yellowX)+(playerY-yellowY)*(playerY-yellowY)))/tileSize);
+			double dis=Math.sqrt((playerX-yellowX)*(playerX-yellowX)+(playerY-yellowY)*(playerY-yellowY))/tileSize;
 			if(dis<=8) { targetYellowX=tileSize;targetYellowY=15*tileSize;}
-			System.out.println(dis);
+//			System.out.println(dis);
 			if(yellowX/tileSize==(targetYellowX)/tileSize&&yellowY/tileSize == (targetYellowY)/tileSize) {
 				yellowpath.push((targetYellowX / tileSize) * tileSize,(targetYellowY/ tileSize) * tileSize);
 				return;
@@ -605,6 +610,187 @@ public class Frame extends JFrame{
 				yellowY=Math.max(yellowY-redSpeed,tar.y);
 			}
 			if(yellowX==tar.x&&yellowY==tar.y) yellowpath.pop();
+		}
+		
+		
+		
+		
+		
+		
+	//BLUE GHOST
+		int targetBlueX=playerX,targetBlueY=playerY;
+		// find player
+		boolean[][] blueVis=new boolean[maze.col+1][maze.row+1];
+		Point[][] blueParents=new Point[maze.col+1][maze.row+1];
+		public void getTheNearestReachablePointInBlue() {
+			Queue blueStore=new Queue();
+			blueStore.enqueue(targetBlueX, targetBlueY);
+			if(targetBlueX/tileSize>=0&&targetBlueX/tileSize<maze.col&&targetBlueY/tileSize>=0&&targetBlueY/tileSize<maze.row) blueVis[targetBlueX/tileSize][targetBlueY/tileSize] = true;		
+//			Sysem.out.println("helloz");
+			while(!blueStore.isEmpty()) {
+				int x=blueStore.peek()[0],y=blueStore.peek()[1];
+				int Ix=x/tileSize,Iy=y/tileSize;
+//				System.out.println("In Queue: ");
+//				blueStore.display();
+				blueStore.dequeue();
+				Point l=new Point(x-tileSize,y);
+				Point r=new Point(x+tileSize,y);
+				Point d=new Point(x,y+tileSize);
+				Point u=new Point(x,y-tileSize);
+//				System.out.println("for this point: "+Ix+" "+Iy );
+//				System.out.println("for left: "+l.x/tileSize+" "+l.y/tileSize+" "+blueVis[l.x/tileSize][l.y/tileSize]+" "+maze.isWallAtPixel(l.x, l.y, playerSize,playerSize));
+//				System.out.println("for right: "+r.x/tileSize+" "+r.y/tileSize+blueVis[r.x/tileSize][r.y/tileSize]+" "+maze.isWallAtPixel(r.x, r.y, playerSize,playerSize));
+//				System.out.println("for up: "+u.x/tileSize+" "+u.y/tileSize+blueVis[u.x/tileSize][u.y/tileSize]+" "+maze.isWallAtPixel(u.x, u.y, playerSize,playerSize));
+//				System.out.println("for down: "+d.x/tileSize+" "+d.y/tileSize+blueVis[d.x/tileSize][d.y/tileSize]+" "+maze.isWallAtPixel(d.x, d.y, playerSize,playerSize));
+//				System.out.println("Enter points: ");
+				if(Ix>=0&&Ix<maze.col&&Iy>=0&&Iy<maze.row&&!maze.isWallAtPixel(x,y,playerSize,playerSize)) {
+					targetBlueX=x;
+					targetBlueY=y;
+					break;
+				}
+				if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!blueVis[l.x/tileSize][l.y/tileSize]) {
+					int Cx=l.x/tileSize,Cy=l.y/tileSize;
+//					System.out.println("for left: "+Cx+" "+Cy+" ");
+					blueStore.enqueue(l.x, l.y);
+					blueVis[Cx][Cy]=true;
+				}
+				if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!blueVis[r.x/tileSize][r.y/tileSize]) {
+					blueStore.enqueue(r.x, r.y);
+					int Cx=r.x/tileSize,Cy=r.y/tileSize;
+//					System.out.println("for right: "+Cx+" "+Cy+" ");
+					blueVis[Cx][Cy]=true;
+				}
+				if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!blueVis[u.x/tileSize][u.y/tileSize]) {
+					blueStore.enqueue(u.x, u.y);
+					int Cx=u.x/tileSize,Cy=u.y/tileSize;
+//					System.out.println("for upper: "+Cx+" "+Cy+" ");
+					blueVis[Cx][Cy]=true;
+				}
+				if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!blueVis[d.x/tileSize][d.y/tileSize]) {
+					blueStore.enqueue(d.x, d.y);
+					int Cx=d.x/tileSize,Cy=d.y/tileSize;
+//					System.out.println("for lower: "+Cx+" "+Cy+" ");
+					blueVis[Cx][Cy]=true;
+				}
+			}
+			for(int i=0;i<blueVis.length;i++) {
+				for(int j=0;j<blueVis[i].length;j++) blueVis[i][j]=false;
+			}
+		}
+		private void BlueFind() {
+			Queue blueStore=new Queue();
+			int twoPointX=playerX/tileSize,twoPointY=playerY/tileSize;
+			if(dir==Directions.UP) twoPointY-=2;
+			else if(dir==Directions.DOWN) twoPointY+=2;
+			else if(dir==Directions.LEFT) twoPointX-=2;
+			else if(dir==Directions.RIGHT) twoPointX+=2;
+			int redCoX=redX/tileSize,redCoY=redY/tileSize;
+			targetBlueX=((twoPointX-redCoX)*2+redCoX)*tileSize;
+			targetBlueY=((twoPointY-redCoY)*2+redCoY)*tileSize;
+			if(maze.isWallAtPixel(targetBlueX,targetBlueY,playerSize,playerSize)||targetBlueX/tileSize>=maze.col||targetBlueX/tileSize<0||targetBlueY/tileSize>=maze.row||targetBlueY/tileSize<0) {
+				getTheNearestReachablePointInBlue();
+			}
+//			System.out.println(targetBlueX/tileSize+" "+targetBlueY/tileSize);
+			if(blueX/tileSize==(targetBlueX)/tileSize&&blueY/tileSize == (targetBlueY)/tileSize) {
+				bluepath.push((targetBlueX / tileSize) * tileSize,(targetBlueY/ tileSize) * tileSize);
+				return;
+			}
+			blueStore.enqueue(blueX, blueY);
+		    blueVis[blueX/tileSize][blueY/tileSize] = true;		
+//			Sysem.out.println("helloz");
+			while(!blueStore.isEmpty()) {
+				int x=blueStore.peek()[0],y=blueStore.peek()[1];
+				int Ix=x/tileSize,Iy=y/tileSize;
+//				System.out.println("In Queue: ");
+//				blueStore.display();
+				blueStore.dequeue();
+				Point l=new Point(x-tileSize,y);
+				Point r=new Point(x+tileSize,y);
+				Point d=new Point(x,y+tileSize);
+				Point u=new Point(x,y-tileSize);
+//				System.out.println("for this point: "+Ix+" "+Iy );
+//				System.out.println("for left: "+l.x/tileSize+" "+l.y/tileSize+" "+blueVis[l.x/tileSize][l.y/tileSize]+" "+maze.isWallAtPixel(l.x, l.y, playerSize,playerSize));
+//				System.out.println("for right: "+r.x/tileSize+" "+r.y/tileSize+blueVis[r.x/tileSize][r.y/tileSize]+" "+maze.isWallAtPixel(r.x, r.y, playerSize,playerSize));
+//				System.out.println("for up: "+u.x/tileSize+" "+u.y/tileSize+blueVis[u.x/tileSize][u.y/tileSize]+" "+maze.isWallAtPixel(u.x, u.y, playerSize,playerSize));
+//				System.out.println("for down: "+d.x/tileSize+" "+d.y/tileSize+blueVis[d.x/tileSize][d.y/tileSize]+" "+maze.isWallAtPixel(d.x, d.y, playerSize,playerSize));
+//				System.out.println("Enter points: ");
+				if(Ix==((targetBlueX)/tileSize)&&Iy==((targetBlueY)/tileSize)) break;
+				if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!maze.isWallAtPixel(l.x, l.y, playerSize,playerSize)&&!blueVis[l.x/tileSize][l.y/tileSize]) {
+					int Cx=l.x/tileSize,Cy=l.y/tileSize;
+//					System.out.println("for left: "+Cx+" "+Cy+" ");
+					blueStore.enqueue(l.x, l.y);
+					blueParents[Cx][Cy]=new Point(Ix,Iy);
+					blueVis[Cx][Cy]=true;
+				}
+				if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!blueVis[r.x/tileSize][r.y/tileSize]&&!maze.isWallAtPixel(r.x, r.y, playerSize,playerSize)) {
+					blueStore.enqueue(r.x, r.y);
+					int Cx=r.x/tileSize,Cy=r.y/tileSize;
+//					System.out.println("for right: "+Cx+" "+Cy+" ");
+					blueParents[Cx][Cy]=new Point(Ix,Iy);
+					blueVis[Cx][Cy]=true;
+				}
+				if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!blueVis[u.x/tileSize][u.y/tileSize]&&!maze.isWallAtPixel(u.x, u.y, playerSize,playerSize)) {
+					blueStore.enqueue(u.x, u.y);
+					int Cx=u.x/tileSize,Cy=u.y/tileSize;
+//					System.out.println("for upper: "+Cx+" "+Cy+" ");
+					blueParents[Cx][Cy]=new Point(Ix,Iy);
+					blueVis[Cx][Cy]=true;
+				}
+				if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!blueVis[d.x/tileSize][d.y/tileSize]&&!maze.isWallAtPixel(d.x, d.y, playerSize,playerSize)) {
+					blueStore.enqueue(d.x, d.y);
+					int Cx=d.x/tileSize,Cy=d.y/tileSize;
+//					System.out.println("for lower: "+Cx+" "+Cy+" ");
+					blueParents[Cx][Cy]=new Point(Ix,Iy);
+					blueVis[Cx][Cy]=true;
+				}
+			}
+			blueFollowing();
+			for(int i=0;i<blueVis.length;i++) {
+				for(int j=0;j<blueVis[i].length;j++) blueVis[i][j]=false;
+			}
+			for(int z=0;z<maze.col;z++) {
+				for(int k=0;k<maze.row;k++) blueParents[z][k]=null;
+			}
+		}
+		// blueStore the path
+		Stack bluepath=new Stack();
+		private void blueFollowing() {
+			int i=(targetBlueX)/tileSize,j=(targetBlueY)/tileSize;
+			if(i<0||i>= maze.col||j<0||j>=maze.row) return;
+			if(blueParents[i][j]==null) return;
+			int CblueX=blueX/tileSize,CblueY=blueY/tileSize;
+//			System.out.println("Start Following: ");
+//			System.out.println("coord of blue:"+CblueX+" "+CblueY);
+			bluepath.push(((targetBlueX) / tileSize) * tileSize,((targetBlueY) / tileSize) * tileSize);
+			while(blueParents[i][j].x!=CblueX||blueParents[i][j].y!=CblueY) {
+				bluepath.push(blueParents[i][j].x*tileSize,blueParents[i][j].y*tileSize);
+				int oriI=i,oriJ=j;
+//				System.out.println(blueParents[i][j].x+" "+blueParents[i][j].y);
+				i=blueParents[oriI][oriJ].x;
+				j=blueParents[oriI][oriJ].y;
+			}
+			
+//			path.display();
+		}
+		// start moving
+		private void Updateblue() {
+			if(bluepath.isEmpty()) return;
+			Point tar=new Point(bluepath.peek()[0],bluepath.peek()[1]);
+//			System.out.println(tar.x/tileSize+" "+tar.y/tileSize);
+
+			if(blueX<tar.x) {
+				blueX=Math.min(blueX+redSpeed,tar.x);
+			}
+			else if(blueX>tar.x) {
+				blueX=Math.max(blueX-redSpeed,tar.x);
+			}
+			else if(blueY<tar.y) {
+				blueY=Math.min(blueY+redSpeed,tar.y);
+			}
+			else if(blueY>tar.y) {
+				blueY=Math.max(blueY-redSpeed,tar.y);
+			}
+			if(blueX==tar.x&&blueY==tar.y) bluepath.pop();
 		}
 	public static void main(String args[]) {
 		Frame f=new Frame();
