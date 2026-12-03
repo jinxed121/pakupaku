@@ -9,7 +9,7 @@ class StartScreen extends JFrame {
 
     public StartScreen(Scoreboard SB) {
         this.SB = SB;
-        setTitle("pakupaku");
+        setTitle("PakuPaku");
 
         JLabel title = new JLabel("PAKUPAKU", SwingConstants.CENTER);
         title.setFont(new Font("Monospaced", Font.BOLD, 36));

@@ -58,4 +58,9 @@ class DoubleElementLinkedList {
 			trav=trav.next;
     	}
     }
+    
+    public void clear() {
+    	head.next=tail;
+    	tail.prev=head;
+    }
 }

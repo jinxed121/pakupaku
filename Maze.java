@@ -4,9 +4,9 @@ import java.util.Random;
 
 @SuppressWarnings("serial")
 class Maze extends JPanel {
-	private final Entity playerEntity;
+	private final Entity player;
 	private final Entity[] ghosts;
-	private int[][] map= {
+	protected int[][] map= {
 		      {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 		      {1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1},
 		      {1,2,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,2,1,1,1,1,1,2,1},
@@ -26,6 +26,8 @@ class Maze extends JPanel {
 		      {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 	};
 	
+	private SoundEffect chompSound=new SoundEffect("assets/pac-man_waka.wav");
+	
 	protected final static int tileSize=30;
 	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
@@ -41,12 +43,12 @@ class Maze extends JPanel {
 	
 	private LinkedList pelletTimer, powerupTimer;
 	
-	public Maze(Entity playerEntity, Entity[] ghosts) {
-		this.playerEntity=playerEntity;
+	public Maze(Entity player, Entity[] ghosts) {
+		this.player=player;
 		this.ghosts=ghosts;
 		setBackground(Color.BLACK);
 		setOpaque(true);
-		Dimension boardSize=new Dimension(map[0].length*tileSize, map.length*tileSize);
+		Dimension boardSize=new Dimension(map[0].length*tileSize, map.length*tileSize+20); // +20 for HUD
 		setAlignmentX(0.0f);
 		setAlignmentY(0.0f);
 		setPreferredSize(boardSize);
@@ -58,8 +60,13 @@ class Maze extends JPanel {
 		super.paintComponent(g);
 		
 		Graphics2D g2=(Graphics2D) g.create();
-		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+//		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		
+		g2.setColor(Color.white);
+		g2.setStroke(new BasicStroke(5));
+		g2.drawLine(35*tileSize+2, 5*tileSize+tileSize/2, 37*tileSize-2, 5*tileSize+tileSize/2);
+		
+		g2.setStroke(new BasicStroke(3));
 		for(int r=0;r<map.length;r++) {
 			for(int c=0;c<map[r].length;c++) {
 				int x=c*tileSize, y=r*tileSize;
@@ -88,8 +95,10 @@ class Maze extends JPanel {
 	protected boolean isWallAtPixel(int x, int y, int playerSize) {
 		int leftCol=x/tileSize, rightCol=(x+playerSize-1)/tileSize;
 		int topRow=y/tileSize, bottomRow=(y+playerSize-1)/tileSize;
-		for(int r=topRow;r<map.length && r<=bottomRow;r++) {
-			for(int c=leftCol;c<map[r].length && c<=rightCol;c++) {
+		for(int r=topRow;r<=bottomRow;r++) {
+			if(r<0 || r>=map.length) return true;
+			for(int c=leftCol;c<=rightCol;c++) {
+				if(c<0 || c>=map[r].length) continue;
 				if(map[r][c]==1) return true;
 			}
 		}
@@ -126,25 +135,27 @@ class Maze extends JPanel {
 	protected void spawnPowerup() { // find farthest ghost and queue the spawn 
 		int[] ghostDistances=new int[4];
 		for(int i=0;i<4;i++) {
-			ghostDistances[i]=manhattanDistance(playerEntity.x,playerEntity.y,ghosts[i].x,ghosts[i].y);
+			ghostDistances[i]=manhattanDistance(player.x,player.y,ghosts[i].x,ghosts[i].y);
 		}
 		PriorityQueue ghostDistancesPQ=new PriorityQueue(ghostDistances);
 		int max=ghostDistancesPQ.getMax();
 		for(int i=0;i<4;i++) {
 			if(max==ghostDistances[i]) {
 				Rectangle ghost=ghosts[i].bounds();
-				powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a 3 second timer to respawn it			
+				powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a timer to respawn it
+				break;
 			}
 		}
 	}
 	protected void consume() {
-		Rectangle player=playerEntity.bounds();
-		int c=(player.x+player.width/2)/tileSize;
-		int r=(player.y+player.height/2)/tileSize;
+		Rectangle playerRect=player.bounds();
+		int c=(playerRect.x+playerRect.width/2)/tileSize;
+		int r=(playerRect.y+playerRect.height/2)/tileSize;
 		if(r<0 || c<0 || r>=map.length || c>=map[r].length) return;
 		if(map[r][c]==2) {
 			map[r][c]=0;
 			pelletTimer.add(new timer(r,c,0));
+			chompSound.play();
 			eatenPellets++;
 			score+=pelletPoints;
 		}
@@ -155,7 +166,7 @@ class Maze extends JPanel {
 		}
 		else if(map[r][c]==4) {
 			map[r][c]=0;
-			if(!isUnallowed(r,c)) pelletTimer.add(new timer(r,c,0)); // place pellet here next time instead
+			if(!isUnallowed(r,c)) pelletTimer.add(new timer(r,c,0)); // place pellet here next time instead (if allowed)
 			spawnPowerup();
 			activatePowerup();
 		}
@@ -175,13 +186,11 @@ class Maze extends JPanel {
 			trav.data=current;
 			if(map[r][c]==2) { // case when powerup despawns but there was already a pellet at map[r][c]
 				prev.next=trav.next; // just remove element
-				pelletTimer.length--;
 				trav=trav.next;
 			}
 			else if(map[r][c]==0 && roll(current.time())) {
 				map[r][c]=2;
 				prev.next=trav.next; // remove element
-				pelletTimer.length--;
 				trav=trav.next;
 			}
 			else {
@@ -204,7 +213,6 @@ class Maze extends JPanel {
 				if(map[r][c]==3) cherryExists=false; 
 				map[r][c]=4;
 				prev.next=trav.next; // remove element
-				powerupTimer.length--;
 				modified=true;
 				trav=trav.next;
 			}
@@ -216,6 +224,27 @@ class Maze extends JPanel {
 		if(modified) repaint();
 	}
 	protected void activatePowerup() {
-		// swap ghosts to rng movement at intersections
+		// swap ghosts to have rng movement at intersections
 	}
+	
+	protected boolean playerDeath() {
+		int hitboxOffset=-5;
+		for(Entity ghost:ghosts) {
+			Rectangle gb=ghost.bounds(); gb.grow(hitboxOffset, hitboxOffset);
+			Rectangle pb=player.bounds(); pb.grow(hitboxOffset, hitboxOffset);
+			if(gb.intersects(pb)) return true;
+		}
+		return false;
+	}
+//	protected boolean playerDeath() {
+//		int hitDistance=18; // 16-20
+//	    Rectangle p=player.bounds();
+//	    int px=p.x+p.width/2, py=p.y+p.height/2;
+//	    for(Entity ghost:ghosts) {
+//	        Rectangle g=ghost.bounds();
+//	        int dx=px-(g.x+g.width/2), dy=py-(g.y+g.height/2);
+//	        if(dx*dx+dy*dy < hitDistance*hitDistance) return true;
+//	    }
+//	    return false;
+//	}
 }

@@ -10,14 +10,12 @@ class TimerNode {
 
 class LinkedList { 
 	protected TimerNode head=new TimerNode(null,null);
-	protected int length=0;
 	
 	public boolean isEmpty() { return head.next==null; }
 	
 	public void add(timer data) {
 		TimerNode newNode=new TimerNode(data,head.next);
-		head.next=newNode;
-		length++;
+		head.next=newNode; // insertion at head
 	}
 	
 }
