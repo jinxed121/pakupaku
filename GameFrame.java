@@ -1,8 +1,9 @@
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.*;
 
-@SuppressWarnings(" serial")
+@SuppressWarnings("serial")
 class GameFrame extends JFrame {
 	protected int playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY;
 	protected int playerMouthSpeed=7, mouthHalfAngle=45, facingAngle=180, nextAngle=facingAngle; // initially fully open facing left
@@ -12,9 +13,16 @@ class GameFrame extends JFrame {
 	protected Entity playerEntity, red, blue, yellow, pink;
 	protected Timer gameLoop, pelletPowerupLoop, cherryLoop;
 	
+	String playerName;
+	Scoreboard SB;
+	
 	protected JPanel board, player;
 	private Maze maze;
-	public GameFrame() {
+	
+	public GameFrame(String playerName, Scoreboard SB) {
+		this.playerName = playerName;
+		this.SB = SB;
+		
 		playerEntity=new Entity((int)(35.5*Maze.tileSize), 15*Maze.tileSize, new Rectangle(0,0,playerSize, playerSize));
 		red=new Entity(36*Maze.tileSize,6*Maze.tileSize,new Rectangle(0,0,20,20));
 		blue=new Entity(Maze.tileSize,Maze.tileSize,new Rectangle(0,0,20,20));
