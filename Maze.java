@@ -129,8 +129,7 @@ class Maze extends JPanel {
 		for(int i=0;i<4;i++) {
 			if(max==ghostDistances[i]) {
 				Rectangle ghost=ghosts[i].bounds();
-				powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a 3 second timer to respawn it		
-				break;
+				powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a 3 second timer to respawn it			
 			}
 		}
 	}
