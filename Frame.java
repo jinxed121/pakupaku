@@ -14,7 +14,7 @@ public class Frame extends JFrame{
 	private int pinkX=34*tileSize,pinkY=8*tileSize;
 	private SoundEffect normalMove=new SoundEffect("LagTrain.wav");
 	enum Directions {UP,DOWN,LEFT,RIGHT,NONE};
-	Directions dir=Directions.NONE;
+	Directions dir=Directions.RIGHT;
 	Queue Redstore=new Queue();
 	Queue PinkStore=new Queue();
 	Timer ghostTimer;
@@ -102,9 +102,9 @@ public class Frame extends JFrame{
 		p.add(maze);
 		add(p);
 		gameLoop=new Timer(16,e->{
-			normalMove.play();
+//			normalMove.play();
 			updateGame();
-			if(redX/tileSize==playerX/tileSize&&playerY/tileSize==redY/tileSize) GameOver();
+			if(redX/tileSize==playerX/tileSize&&playerY/tileSize==redY/tileSize||pinkX/tileSize==playerX&&pinkY==playerY) GameOver();
 			pac.repaint();
 			red.repaint();
 			pink.repaint();
@@ -115,7 +115,7 @@ public class Frame extends JFrame{
 		});
 		ghostTimer=new Timer(250,e->{
 			RedFind();
-//			PinkFind();
+			PinkFind();
 		});
 		ghostTimer.start();
 		setFocusable(true);
@@ -125,7 +125,7 @@ public class Frame extends JFrame{
 	private void updateGame() {
 		updatePlayer();
 		if(!Redpath.isEmpty()) UpdateRed();
-//		if(!pinkpath.isEmpty()) Updatepink();
+		if(!pinkpath.isEmpty()) Updatepink();
 		cnt++;
 		
 	}
@@ -217,7 +217,8 @@ public class Frame extends JFrame{
 			return;
 		}
 		Redstore.enqueue(redX, redY);
-	    vis[redX/tileSize][redY/tileSize]=true;		
+	    vis[redX/tileSize][redY/tileSize]=true;
+	    
 		while(!Redstore.isEmpty()) {
 			int x=Redstore.peek()[0],y=Redstore.peek()[1];
 			int Ix=x/tileSize,Iy=y/tileSize;
@@ -257,6 +258,9 @@ public class Frame extends JFrame{
 		for(int i=0;i<vis.length;i++) {
 			for(int j=0;j<vis[i].length;j++) vis[i][j]=false;
 		}
+		for(int z=0;z<maze.col;z++) {
+			for(int k=0;k<maze.row;k++) parents[z][k]=null;
+		}
 	}
 	// RedRedstore the path
 	Stack Redpath=new Stack();
@@ -275,9 +279,7 @@ public class Frame extends JFrame{
 			i=parents[oriI][oriJ].x;
 			j=parents[oriI][oriJ].y;
 		}
-		for(int z=0;z<maze.col;z++) {
-			for(int k=0;k<maze.row;k++) parents[z][k]=null;
-		}
+		
 //		path.display();
 	}
 	// start moving
@@ -313,15 +315,73 @@ public class Frame extends JFrame{
 	// find player
 	boolean[][] PinkVis=new boolean[maze.col+1][maze.row+1];
 	Point[][] PinkParents=new Point[maze.col+1][maze.row+1];
+	public void getTheNearestReachablePoint() {
+		PinkStore.enqueue(targetPinkX, targetPinkY);
+		if(targetPinkX/tileSize>=0&&targetPinkX/tileSize<maze.col&&targetPinkY/tileSize>=0&&targetPinkY/tileSize<maze.row) PinkVis[targetPinkX/tileSize][targetPinkY/tileSize] = true;		
+//		Sysem.out.println("helloz");
+		while(!PinkStore.isEmpty()) {
+			int x=PinkStore.peek()[0],y=PinkStore.peek()[1];
+			int Ix=x/tileSize,Iy=y/tileSize;
+//			System.out.println("In Queue: ");
+//			PinkStore.display();
+			PinkStore.dequeue();
+			Point l=new Point(x-tileSize,y);
+			Point r=new Point(x+tileSize,y);
+			Point d=new Point(x,y+tileSize);
+			Point u=new Point(x,y-tileSize);
+//			System.out.println("for this point: "+Ix+" "+Iy );
+//			System.out.println("for left: "+l.x/tileSize+" "+l.y/tileSize+" "+PinkVis[l.x/tileSize][l.y/tileSize]+" "+maze.isWallAtPixel(l.x, l.y, playerSize,playerSize));
+//			System.out.println("for right: "+r.x/tileSize+" "+r.y/tileSize+PinkVis[r.x/tileSize][r.y/tileSize]+" "+maze.isWallAtPixel(r.x, r.y, playerSize,playerSize));
+//			System.out.println("for up: "+u.x/tileSize+" "+u.y/tileSize+PinkVis[u.x/tileSize][u.y/tileSize]+" "+maze.isWallAtPixel(u.x, u.y, playerSize,playerSize));
+//			System.out.println("for down: "+d.x/tileSize+" "+d.y/tileSize+PinkVis[d.x/tileSize][d.y/tileSize]+" "+maze.isWallAtPixel(d.x, d.y, playerSize,playerSize));
+//			System.out.println("Enter points: ");
+			if(Ix>=0&&Ix<maze.col&&Iy>=0&&Iy<maze.row&&!maze.isWallAtPixel(x,y,playerSize,playerSize)) {
+				targetPinkX=x;
+				targetPinkY=y;
+				break;
+			}
+			if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!PinkVis[l.x/tileSize][l.y/tileSize]) {
+				int Cx=l.x/tileSize,Cy=l.y/tileSize;
+//				System.out.println("for left: "+Cx+" "+Cy+" ");
+				PinkStore.enqueue(l.x, l.y);
+				PinkVis[Cx][Cy]=true;
+			}
+			if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!PinkVis[r.x/tileSize][r.y/tileSize]) {
+				PinkStore.enqueue(r.x, r.y);
+				int Cx=r.x/tileSize,Cy=r.y/tileSize;
+//				System.out.println("for right: "+Cx+" "+Cy+" ");
+				PinkVis[Cx][Cy]=true;
+			}
+			if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!PinkVis[u.x/tileSize][u.y/tileSize]) {
+				PinkStore.enqueue(u.x, u.y);
+				int Cx=u.x/tileSize,Cy=u.y/tileSize;
+//				System.out.println("for upper: "+Cx+" "+Cy+" ");
+				PinkVis[Cx][Cy]=true;
+			}
+			if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!PinkVis[d.x/tileSize][d.y/tileSize]) {
+				PinkStore.enqueue(d.x, d.y);
+				int Cx=d.x/tileSize,Cy=d.y/tileSize;
+//				System.out.println("for lower: "+Cx+" "+Cy+" ");
+				PinkVis[Cx][Cy]=true;
+			}
+		}
+		PinkStore.clear();
+		for(int i=0;i<PinkVis.length;i++) {
+			for(int j=0;j<PinkVis[i].length;j++) PinkVis[i][j]=false;
+		}
+	}
 	private void PinkFind() {
-		if(dir==Directions.UP) targetPinkY=playerY-4;
-		if(dir==Directions.DOWN) targetPinkY=playerY+4;
-		if(dir==Directions.LEFT) targetPinkX=playerX-4;
-		if(dir==Directions.RIGHT) targetPinkX=playerX+4;
-		System.out.println(pinkX/tileSize+" "+pinkY/tileSize);
-		if(targetPinkX/tileSize>=maze.col||targetPinkX/tileSize<0||targetPinkY/tileSize>=maze.row||targetPinkY/tileSize<0) return;
+		targetPinkX=playerX;targetPinkY=playerY;
+		if(dir==Directions.UP) targetPinkY=(playerY/tileSize-4)*tileSize;
+		else if(dir==Directions.DOWN) targetPinkY=(playerY/tileSize+4)*tileSize;
+		else if(dir==Directions.LEFT) targetPinkX=(playerX/tileSize-4)*tileSize;
+		else if(dir==Directions.RIGHT) targetPinkX=(playerX/tileSize+4)*tileSize;
+		if(maze.isWallAtPixel(targetPinkX,targetPinkY,playerSize,playerSize)||targetPinkX/tileSize>=maze.col||targetPinkX/tileSize<0||targetPinkY/tileSize>=maze.row||targetPinkY/tileSize<0) {
+//			System.out.println("baddd");
+			getTheNearestReachablePoint();
+		}
 		if(pinkX/tileSize==(targetPinkX)/tileSize&&pinkY/tileSize == (targetPinkY)/tileSize) {
-			pinkpath.push(((targetPinkX) / tileSize) * tileSize,((targetPinkY) / tileSize) * tileSize);
+			pinkpath.push((targetPinkX / tileSize) * tileSize,(targetPinkY/ tileSize) * tileSize);
 			return;
 		}
 		PinkStore.enqueue(pinkX, pinkY);
@@ -330,42 +390,42 @@ public class Frame extends JFrame{
 		while(!PinkStore.isEmpty()) {
 			int x=PinkStore.peek()[0],y=PinkStore.peek()[1];
 			int Ix=x/tileSize,Iy=y/tileSize;
-			System.out.println("In Queue: ");
-			PinkStore.display();
+//			System.out.println("In Queue: ");
+//			PinkStore.display();
 			PinkStore.dequeue();
 			Point l=new Point(x-tileSize,y);
 			Point r=new Point(x+tileSize,y);
 			Point d=new Point(x,y+tileSize);
 			Point u=new Point(x,y-tileSize);
-			System.out.println("for this point: "+Ix+" "+Iy );
-			System.out.println("for left: "+l.x/tileSize+" "+l.y/tileSize+" "+vis[l.x/tileSize][l.y/tileSize]+" "+maze.isWallAtPixel(l.x, l.y, playerSize,playerSize));
-			System.out.println("for right: "+r.x/tileSize+" "+r.y/tileSize+vis[r.x/tileSize][r.y/tileSize]+" "+maze.isWallAtPixel(r.x, r.y, playerSize,playerSize));
-			System.out.println("for up: "+u.x/tileSize+" "+u.y/tileSize+vis[u.x/tileSize][u.y/tileSize]+" "+maze.isWallAtPixel(u.x, u.y, playerSize,playerSize));
-			System.out.println("for down: "+d.x/tileSize+" "+d.y/tileSize+vis[d.x/tileSize][d.y/tileSize]+" "+maze.isWallAtPixel(d.x, d.y, playerSize,playerSize));
-			System.out.println("Enter points: ");
+//			System.out.println("for this point: "+Ix+" "+Iy );
+//			System.out.println("for left: "+l.x/tileSize+" "+l.y/tileSize+" "+PinkVis[l.x/tileSize][l.y/tileSize]+" "+maze.isWallAtPixel(l.x, l.y, playerSize,playerSize));
+//			System.out.println("for right: "+r.x/tileSize+" "+r.y/tileSize+PinkVis[r.x/tileSize][r.y/tileSize]+" "+maze.isWallAtPixel(r.x, r.y, playerSize,playerSize));
+//			System.out.println("for up: "+u.x/tileSize+" "+u.y/tileSize+PinkVis[u.x/tileSize][u.y/tileSize]+" "+maze.isWallAtPixel(u.x, u.y, playerSize,playerSize));
+//			System.out.println("for down: "+d.x/tileSize+" "+d.y/tileSize+PinkVis[d.x/tileSize][d.y/tileSize]+" "+maze.isWallAtPixel(d.x, d.y, playerSize,playerSize));
+//			System.out.println("Enter points: ");
 			if(Ix==((targetPinkX)/tileSize)&&Iy==((targetPinkY)/tileSize)) break;
-			if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!maze.isWallAtPixel(l.x, l.y, playerSize,playerSize)&&!vis[l.x/tileSize][l.y/tileSize]) {
+			if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!maze.isWallAtPixel(l.x, l.y, playerSize,playerSize)&&!PinkVis[l.x/tileSize][l.y/tileSize]) {
 				int Cx=l.x/tileSize,Cy=l.y/tileSize;
 //				System.out.println("for left: "+Cx+" "+Cy+" ");
 				PinkStore.enqueue(l.x, l.y);
 				PinkParents[Cx][Cy]=new Point(Ix,Iy);
 				PinkVis[Cx][Cy]=true;
 			}
-			if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!vis[r.x/tileSize][r.y/tileSize]&&!maze.isWallAtPixel(r.x, r.y, playerSize,playerSize)) {
+			if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!PinkVis[r.x/tileSize][r.y/tileSize]&&!maze.isWallAtPixel(r.x, r.y, playerSize,playerSize)) {
 				PinkStore.enqueue(r.x, r.y);
 				int Cx=r.x/tileSize,Cy=r.y/tileSize;
 //				System.out.println("for right: "+Cx+" "+Cy+" ");
 				PinkParents[Cx][Cy]=new Point(Ix,Iy);
-				vis[Cx][Cy]=true;
+				PinkVis[Cx][Cy]=true;
 			}
-			if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!vis[u.x/tileSize][u.y/tileSize]&&!maze.isWallAtPixel(u.x, u.y, playerSize,playerSize)) {
+			if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!PinkVis[u.x/tileSize][u.y/tileSize]&&!maze.isWallAtPixel(u.x, u.y, playerSize,playerSize)) {
 				PinkStore.enqueue(u.x, u.y);
 				int Cx=u.x/tileSize,Cy=u.y/tileSize;
 //				System.out.println("for upper: "+Cx+" "+Cy+" ");
 				PinkParents[Cx][Cy]=new Point(Ix,Iy);
 				PinkVis[Cx][Cy]=true;
 			}
-			if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!vis[d.x/tileSize][d.y/tileSize]&&!maze.isWallAtPixel(d.x, d.y, playerSize,playerSize)) {
+			if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!PinkVis[d.x/tileSize][d.y/tileSize]&&!maze.isWallAtPixel(d.x, d.y, playerSize,playerSize)) {
 				PinkStore.enqueue(d.x, d.y);
 				int Cx=d.x/tileSize,Cy=d.y/tileSize;
 //				System.out.println("for lower: "+Cx+" "+Cy+" ");
@@ -376,7 +436,10 @@ public class Frame extends JFrame{
 		pinkFollowing();
 		PinkStore.clear();
 		for(int i=0;i<PinkVis.length;i++) {
-			for(int j=0;j<vis[i].length;j++) PinkVis[i][j]=false;
+			for(int j=0;j<PinkVis[i].length;j++) PinkVis[i][j]=false;
+		}
+		for(int z=0;z<maze.col;z++) {
+			for(int k=0;k<maze.row;k++) PinkParents[z][k]=null;
 		}
 	}
 	// PinkStore the path
@@ -396,9 +459,7 @@ public class Frame extends JFrame{
 			i=PinkParents[oriI][oriJ].x;
 			j=PinkParents[oriI][oriJ].y;
 		}
-		for(int z=0;z<maze.col;z++) {
-			for(int k=0;k<maze.row;k++) PinkParents[z][k]=null;
-		}
+		
 //		path.display();
 	}
 	// start moving
@@ -420,8 +481,6 @@ public class Frame extends JFrame{
 			pinkY=Math.max(pinkY-redSpeed,tar.y);
 		}
 		if(pinkX==tar.x&&pinkY==tar.y) pinkpath.pop();
-		System.out.println("pinkX:"+pinkX+"pinkY: "+pinkY);
-		System.out.println("");
 	}
 	
 	public static void main(String args[]) {
