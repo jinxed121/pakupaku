@@ -14,7 +14,7 @@ class GameFrame extends JFrame {
 	protected double ghostSpeed=3+(double)Maze.eatenPellets/(2.0*totalPellets);
 	
 	protected Entity player, red, blue, green, pink;
-	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostLoop;
+	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostRedLoop,ghostPinkLoop,ghostGreenLoop,ghostBlueLoop;
 	private SoundEffect normalMove=new SoundEffect("assets/LagTrain.wav");
 	
 	String playerName;
@@ -163,17 +163,32 @@ class GameFrame extends JFrame {
 		cherryLoop=new Timer(3000, _ -> {
 			if(!maze.cherryExists) maze.spawnCherry(player.x,player.y);
 		});
-		ghostLoop=new Timer(100, _ -> {
+		ghostRedLoop=new Timer(250, _ -> {
 			redFind();
-			greenFind();
-			blueFind();
+		});
+		ghostPinkLoop=new Timer(250, _ -> {
 			pinkFind();
+		});ghostBlueLoop=new Timer(250, _ -> {
+			blueFind();
+		});ghostGreenLoop=new Timer(250, _ -> {
+			greenFind();
 		});
 		gameLoop.start();
 		pelletPowerupLoop.start();
 		cherryLoop.start();
-		ghostLoop.setInitialDelay(0); // run initially at 0ms, then every 100ms
-		ghostLoop.start();
+		
+		ghostRedLoop.setInitialDelay(2000); 
+		ghostRedLoop.start();
+		
+		ghostPinkLoop.setInitialDelay(4000);
+		ghostPinkLoop.start();
+		
+		ghostGreenLoop.setInitialDelay(6000);
+		ghostGreenLoop.start();
+		
+		ghostBlueLoop.setInitialDelay(8000); 
+		ghostBlueLoop.start();
+
 		normalMove.play();
 		
 		addKeyListener(new KeyAdapter() {
@@ -643,7 +658,10 @@ class GameFrame extends JFrame {
 		gameLoop.stop();
 		pelletPowerupLoop.stop();
 		cherryLoop.stop();
-		ghostLoop.stop();
+		ghostRedLoop.stop();
+		ghostPinkLoop.stop();
+		ghostGreenLoop.stop();
+		ghostBlueLoop.stop();
 		Timer delay = new Timer(2000, _ -> {
 			ScoreEntry entry=new ScoreEntry(playerName, maze.score);
 			SB.add(entry);
