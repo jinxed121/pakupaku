@@ -1,24 +1,34 @@
-import java.util.ArrayList;
-import java.util.List;
 
-class AVLNode<T> {
-    T data;
-    AVLNode<T> left, right;
-    int height = 1;
-    AVLNode(T data) { this.data = data; }
-}
+class AVLTree {
 
-class AVLTree<T extends Comparable<? super T>> {
-
-    private AVLNode<T> root;
-    private int size = 0;
-
-    private void updateHeight(AVLNode<T> n) {
-        n.height = 1 + Math.max((n.left).height, (n.right).height);
+    private static class AVLNode {
+        ScoreEntry data;
+        AVLNode left, right;
+        int height = 1;
+        AVLNode(ScoreEntry data) { this.data = data; }
     }
 
-    private int balanceFactor(AVLNode<T> n) {
-        return n == null ? 0 : (n.left).height - (n.right).height;
+    private AVLNode root;
+    private int size = 0;
+
+    public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
+    public int height() { return height(root); }
+
+    public void clear() {
+        root = null;
+        size = 0;
+    }
+
+
+    private int height(AVLNode n) { return n == null ? 0 : n.height; }
+
+    private void updateHeight(AVLNode n) {
+        n.height = 1 + Math.max(height(n.left), height(n.right));
+    }
+
+    private int balanceFactor(AVLNode n) {
+        return n == null ? 0 : height(n.left) - height(n.right);
     }
 
     //      y                x
@@ -26,9 +36,9 @@ class AVLTree<T extends Comparable<? super T>> {
     //    x   C    -->     A   y
     //   / \                  / \
     //  A   B                B   C
-    private AVLNode<T> rotateRight(AVLNode<T> y) {
-        AVLNode<T> x = y.left;
-        AVLNode<T> b = x.right;
+    private AVLNode rotateRight(AVLNode y) {
+        AVLNode x = y.left;
+        AVLNode b = x.right;
         x.right = y;
         y.left = b;
         updateHeight(y);
@@ -36,9 +46,9 @@ class AVLTree<T extends Comparable<? super T>> {
         return x;
     }
 
-    private AVLNode<T> rotateLeft(AVLNode<T> x) {
-        AVLNode<T> y = x.right;
-        AVLNode<T> b = y.left;
+    private AVLNode rotateLeft(AVLNode x) {
+        AVLNode y = x.right;
+        AVLNode b = y.left;
         y.left = x;
         x.right = b;
         updateHeight(x);
@@ -46,7 +56,8 @@ class AVLTree<T extends Comparable<? super T>> {
         return y;
     }
 
-    private AVLNode<T> rebalance(AVLNode<T> n) {
+
+    private AVLNode rebalance(AVLNode n) {
         updateHeight(n);
         int bf = balanceFactor(n);
         if (bf > 1) {
@@ -62,29 +73,79 @@ class AVLTree<T extends Comparable<? super T>> {
         return n;
     }
 
-    public void insert(T value) {
+    public boolean insert(ScoreEntry value) {
+        if (value == null) throw new IllegalArgumentException("null element");
+        if (contains(value)) return false;
         root = insert(root, value);
         size++;
+        return true;
     }
 
-    private AVLNode<T> insert(AVLNode<T> node, T value) {
-        if (node == null) return new AVLNode<>(value);
+    private AVLNode insert(AVLNode node, ScoreEntry value) {
+        if (node == null) return new AVLNode(value);
         if (value.compareTo(node.data) < 0) node.left = insert(node.left, value);
         else node.right = insert(node.right, value);
         return rebalance(node);
     }
 
-    public List<T> inOrder() {
-        List<T> result = new ArrayList<>();
-        inOrder(root, result);
-        return result;
+    public boolean contains(ScoreEntry value) {
+        AVLNode cur = root;
+        while (cur != null) {
+            int cmp = value.compareTo(cur.data);
+            if (cmp == 0) return true;
+            cur = (cmp < 0) ? cur.left : cur.right;
+        }
+        return false;
     }
 
-    private void inOrder(AVLNode<T> n, List<T> out) {
-        if (n == null) return;
-        inOrder(n.left, out);
-        out.add(n.data);
-        inOrder(n.right, out);
+    public boolean remove(ScoreEntry value) {
+        if (!contains(value)) return false;
+        root = remove(root, value);
+        size--;
+        return true;
+    }
+
+    private AVLNode remove(AVLNode node, ScoreEntry value) {
+        if (node == null) return null;
+        int cmp = value.compareTo(node.data);
+        if (cmp < 0) node.left = remove(node.left, value);
+        else if (cmp > 0) node.right = remove(node.right, value);
+        else {
+            if (node.left == null) return node.right;
+            if (node.right == null) return node.left;
+            AVLNode successor = minNode(node.right);
+            node.data = successor.data;
+            node.right = remove(node.right, successor.data);
+        }
+        return rebalance(node);
+    }
+
+    private AVLNode minNode(AVLNode n) {
+        while (n.left != null) n = n.left;
+        return n;
+    }
+
+
+    public ScoreEntry lastEntry() {
+        if (root == null) return null;
+        AVLNode cur = root;
+        while (cur.right != null) cur = cur.right;
+        return cur.data;
+    }
+
+
+    public void fillInOrder(ScoreEntry[] out) {
+        fillInOrder(root, out, 0);
+    }
+
+    private int fillInOrder(AVLNode n, ScoreEntry[] out, int index) {
+        if (n == null || index >= out.length) return index;
+        index = fillInOrder(n.left, out, index);
+        if (index < out.length) {
+            out[index] = n.data;
+            index++;
+        }
+        index = fillInOrder(n.right, out, index);
+        return index;
     }
 }
-

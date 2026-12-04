@@ -22,3 +22,5 @@ class ScoreEntry implements Comparable<ScoreEntry> {
         return playerName + " - " + totalScore + " pts";
     }
 }
+
+

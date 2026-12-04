@@ -1,4 +1,6 @@
 import javax.sound.sampled.*;
+import javax.swing.Timer;
+
 import java.io.*;
 
 class SoundEffect {
@@ -23,5 +25,18 @@ class SoundEffect {
 			clip.start();
 		}
 	}
+	public void fadeOut() {
+	    if(clip==null) return;
+	    FloatControl volume=(FloatControl)clip.getControl(FloatControl.Type.MASTER_GAIN);
+	    Timer fadeTimer=new Timer(50, null);
+	    fadeTimer.addActionListener(_ -> {
+	        float current=volume.getValue();
+	        if(current>volume.getMinimum()) volume.setValue(Math.max(volume.getMinimum(), current-2f));
+	        else {
+	            fadeTimer.stop();
+	            clip.stop();
+	        }
+	    });
+	    fadeTimer.start();
+	}
 }
-

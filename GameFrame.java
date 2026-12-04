@@ -253,6 +253,8 @@ class GameFrame extends JFrame {
 		}
 		player.x+=playerDX;
 		player.y+=playerDY;
+	    int fullCycle=col*tileSize+playerSize;
+	    player.x=(player.x+playerSize+fullCycle)%fullCycle-playerSize;
 	}
 	private boolean updateMaze() {
 		maze.consume();
@@ -273,7 +275,7 @@ class GameFrame extends JFrame {
 	}
 	
 	private void updateHUD() {
-		hud.setText("\tScore: "+maze.score);
+		hud.setText("  Score: "+maze.score);
 	}
 	
 	private void updateGhosts() {
@@ -727,6 +729,7 @@ class GameFrame extends JFrame {
 	
 	
 	private void gameOver() {
+		normalMove.fadeOut();
 		gameLoop.stop();
 		pelletPowerupLoop.stop();
 		cherryLoop.stop();
