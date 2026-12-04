@@ -4,7 +4,7 @@ An arcade game written in Java as CMPS 347 (Data Structures) course project at B
 
 ## Download and play
 
-Go to the [latest release](https://github.com/YOURNAME/pakupaku/releases/latest) and download the zip for your system. No Java installation needed.
+Go to the [latest release](https://github.com/jinxed121/pakupaku/releases/latest) and download the zip for your system. No Java installation needed.
 
 | System  | File                           | How to run                                  |
 |---------|--------------------------------|---------------------------------------------|
