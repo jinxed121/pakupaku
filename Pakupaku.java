@@ -1,5 +1,5 @@
 import javax.swing.*;
-import java.io.*;
+
 record timer(int r, int c, int time) {}
 enum Direction { up, down, right, left, none };
 

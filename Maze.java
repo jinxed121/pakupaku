@@ -26,7 +26,7 @@ class Maze extends JPanel {
 		      {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 	};
 	
-	private SoundEffect chompSound=new SoundEffect("assets/pac-man_waka.wav");
+	private SoundEffect chompSound=new SoundEffect("assets/pakupaku_waka.wav");
 	
 	protected final static int tileSize=25;
 	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
@@ -236,15 +236,4 @@ class Maze extends JPanel {
 		}
 		return false;
 	}
-//	protected boolean playerDeath() {
-//		int hitDistance=18; // 16-20
-//	    Rectangle p=player.bounds();
-//	    int px=p.x+p.width/2, py=p.y+p.height/2;
-//	    for(Entity ghost:ghosts) {
-//	        Rectangle g=ghost.bounds();
-//	        int dx=px-(g.x+g.width/2), dy=py-(g.y+g.height/2);
-//	        if(dx*dx+dy*dy < hitDistance*hitDistance) return true;
-//	    }
-//	    return false;
-//	}
 }

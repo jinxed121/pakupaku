@@ -42,7 +42,7 @@ class EndScreen extends JFrame {
 
         RoundedButton okButton = new RoundedButton("OK");
         okButton.setPreferredSize(new Dimension(130, 36));
-        okButton.addActionListener(e -> {
+        okButton.addActionListener(_ -> {
             new StartScreen(this.SB).setVisible(true);
             dispose();
         });

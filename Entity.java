@@ -2,8 +2,7 @@ import java.awt.Rectangle;
 
 class Entity {
 	int x,y;
-	enum Direction  {up,down,left,right,none};
-	Direction dir;
+	Direction movementDirection;
 	final Rectangle hitbox;
 	
 	Entity(int x, int y, Rectangle hitbox) {
