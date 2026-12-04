@@ -1,0 +1,37 @@
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '22'
+      - name: Build jar
+        shell: bash
+        run: |
+          mkdir out dist
+          javac -d out *.java
+          jar --create --file dist/PakuPaku.jar --main-class Pakupaku -C out .
+      - name: Package
+        shell: bash
+        run: |
+          jpackage --type app-image --name PakuPaku --input dist --main-jar PakuPaku.jar
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp -r assets PakuPaku.app/Contents/app/
+            cmake -E tar cf PakuPaku-${{ matrix.os }}.zip --format=zip PakuPaku.app
+          else
+            cp -r assets PakuPaku/
+            cmake -E tar cf PakuPaku-${{ matrix.os }}.zip --format=zip PakuPaku
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PakuPaku-${{ matrix.os }}
+          path: PakuPaku-${{ matrix.os }}.zip
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: PakuPaku-${{ matrix.os }}.zip
