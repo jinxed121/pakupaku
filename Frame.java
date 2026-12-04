@@ -118,10 +118,10 @@ public class Frame extends JFrame{
 			public void keyPressed(KeyEvent e) { handleKey(e.getKeyCode());}
 		});
 		ghostTimer=new Timer(250,e->{
-			RedFind();
-			PinkFind();
-			YellowFind();
-			BlueFind();
+			if(Redpath.isEmpty()) RedFind();
+			if(pinkpath.isEmpty()) PinkFind();
+			if(yellowpath.isEmpty()) YellowFind();
+			if(bluepath.isEmpty()) BlueFind();
 		});
 		ghostTimer.start();
 		setFocusable(true);
@@ -325,7 +325,7 @@ public class Frame extends JFrame{
 	// Movement of pink ghost
 	int targetPinkX=playerX,targetPinkY=playerY;
 	// find player
-	boolean[][] PinkVis=new boolean[maze.col+1][maze.row+1];
+	boolean[][] PinkVis=new boolean[maze.col+20][maze.row+20];
 	Point[][] PinkParents=new Point[maze.col+1][maze.row+1];
 	public void getTheNearestReachablePoint() {
 		PinkStore.enqueue(targetPinkX, targetPinkY);
@@ -334,47 +334,35 @@ public class Frame extends JFrame{
 		while(!PinkStore.isEmpty()) {
 			int x=PinkStore.peek()[0],y=PinkStore.peek()[1];
 			int Ix=x/tileSize,Iy=y/tileSize;
-//			System.out.println("In Queue: ");
-//			PinkStore.display();
 			PinkStore.dequeue();
 			Point l=new Point(x-tileSize,y);
 			Point r=new Point(x+tileSize,y);
 			Point d=new Point(x,y+tileSize);
 			Point u=new Point(x,y-tileSize);
-//			System.out.println("for this point: "+Ix+" "+Iy );
-//			System.out.println("for left: "+l.x/tileSize+" "+l.y/tileSize+" "+PinkVis[l.x/tileSize][l.y/tileSize]+" "+maze.isWallAtPixel(l.x, l.y, playerSize,playerSize));
-//			System.out.println("for right: "+r.x/tileSize+" "+r.y/tileSize+PinkVis[r.x/tileSize][r.y/tileSize]+" "+maze.isWallAtPixel(r.x, r.y, playerSize,playerSize));
-//			System.out.println("for up: "+u.x/tileSize+" "+u.y/tileSize+PinkVis[u.x/tileSize][u.y/tileSize]+" "+maze.isWallAtPixel(u.x, u.y, playerSize,playerSize));
-//			System.out.println("for down: "+d.x/tileSize+" "+d.y/tileSize+PinkVis[d.x/tileSize][d.y/tileSize]+" "+maze.isWallAtPixel(d.x, d.y, playerSize,playerSize));
-//			System.out.println("Enter points: ");
 			if(Ix>=0&&Ix<maze.col&&Iy>=0&&Iy<maze.row&&!maze.isWallAtPixel(x,y,playerSize,playerSize)) {
 				targetPinkX=x;
 				targetPinkY=y;
 				break;
 			}
-			if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!PinkVis[l.x/tileSize][l.y/tileSize]) {
+			if(!PinkVis[l.x/tileSize+5][l.y/tileSize+5]) {
 				int Cx=l.x/tileSize,Cy=l.y/tileSize;
-//				System.out.println("for left: "+Cx+" "+Cy+" ");
 				PinkStore.enqueue(l.x, l.y);
-				PinkVis[Cx][Cy]=true;
+				PinkVis[Cx+5][Cy+5]=true;
 			}
-			if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!PinkVis[r.x/tileSize][r.y/tileSize]) {
+			if(!PinkVis[r.x/tileSize+5][r.y/tileSize+5]) {
 				PinkStore.enqueue(r.x, r.y);
 				int Cx=r.x/tileSize,Cy=r.y/tileSize;
-//				System.out.println("for right: "+Cx+" "+Cy+" ");
-				PinkVis[Cx][Cy]=true;
+				PinkVis[Cx+5][Cy+5]=true;
 			}
-			if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!PinkVis[u.x/tileSize][u.y/tileSize]) {
+			if(!PinkVis[u.x/tileSize+5][u.y/tileSize+5]) {
 				PinkStore.enqueue(u.x, u.y);
 				int Cx=u.x/tileSize,Cy=u.y/tileSize;
-//				System.out.println("for upper: "+Cx+" "+Cy+" ");
-				PinkVis[Cx][Cy]=true;
+				PinkVis[Cx+5][Cy+5]=true;
 			}
-			if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!PinkVis[d.x/tileSize][d.y/tileSize]) {
+			if(!PinkVis[d.x/tileSize+5][d.y/tileSize+5]) {
 				PinkStore.enqueue(d.x, d.y);
 				int Cx=d.x/tileSize,Cy=d.y/tileSize;
-//				System.out.println("for lower: "+Cx+" "+Cy+" ");
-				PinkVis[Cx][Cy]=true;
+				PinkVis[Cx+5][Cy+5]=true;
 			}
 		}
 		PinkStore.clear();
@@ -397,8 +385,7 @@ public class Frame extends JFrame{
 			return;
 		}
 		PinkStore.enqueue(pinkX, pinkY);
-	    PinkVis[pinkX/tileSize][pinkY/tileSize] = true;		
-//		Sysem.out.println("helloz");
+	    PinkVis[pinkX/tileSize][pinkY/tileSize] = true;
 		while(!PinkStore.isEmpty()) {
 			int x=PinkStore.peek()[0],y=PinkStore.peek()[1];
 			int Ix=x/tileSize,Iy=y/tileSize;
@@ -620,12 +607,12 @@ public class Frame extends JFrame{
 	//BLUE GHOST
 		int targetBlueX=playerX,targetBlueY=playerY;
 		// find player
-		boolean[][] blueVis=new boolean[maze.col+1][maze.row+1];
+		boolean[][] blueVis=new boolean[maze.col*3+10][maze.row*3+10];
 		Point[][] blueParents=new Point[maze.col+1][maze.row+1];
 		public void getTheNearestReachablePointInBlue() {
 			Queue blueStore=new Queue();
 			blueStore.enqueue(targetBlueX, targetBlueY);
-			if(targetBlueX/tileSize>=0&&targetBlueX/tileSize<maze.col&&targetBlueY/tileSize>=0&&targetBlueY/tileSize<maze.row) blueVis[targetBlueX/tileSize][targetBlueY/tileSize] = true;		
+			blueVis[targetBlueX/tileSize+maze.col][targetBlueY/tileSize+maze.row] = true;		
 //			Sysem.out.println("helloz");
 			while(!blueStore.isEmpty()) {
 				int x=blueStore.peek()[0],y=blueStore.peek()[1];
@@ -648,29 +635,29 @@ public class Frame extends JFrame{
 					targetBlueY=y;
 					break;
 				}
-				if(l.x>=0&&l.x<maze.getWidth()&&l.y>=0&&l.y<maze.getHeight()&&!blueVis[l.x/tileSize][l.y/tileSize]) {
+				if(!blueVis[l.x/tileSize+maze.col][l.y/tileSize+maze.row]) {
 					int Cx=l.x/tileSize,Cy=l.y/tileSize;
 //					System.out.println("for left: "+Cx+" "+Cy+" ");
 					blueStore.enqueue(l.x, l.y);
-					blueVis[Cx][Cy]=true;
+					blueVis[Cx+maze.col][Cy+maze.row]=true;
 				}
-				if(r.x>=0&&r.x<maze.getWidth()&&r.y>=0&&r.y<maze.getHeight()&&!blueVis[r.x/tileSize][r.y/tileSize]) {
+				if(!blueVis[r.x/tileSize+maze.col][r.y/tileSize+maze.row]) {
 					blueStore.enqueue(r.x, r.y);
 					int Cx=r.x/tileSize,Cy=r.y/tileSize;
 //					System.out.println("for right: "+Cx+" "+Cy+" ");
-					blueVis[Cx][Cy]=true;
+					blueVis[Cx+maze.col][Cy+maze.row]=true;
 				}
-				if(u.x>=0&&u.x<maze.getWidth()&&u.y>=0&&u.y<maze.getHeight()&&!blueVis[u.x/tileSize][u.y/tileSize]) {
+				if(!blueVis[u.x/tileSize+maze.col][u.y/tileSize+maze.row]) {
 					blueStore.enqueue(u.x, u.y);
 					int Cx=u.x/tileSize,Cy=u.y/tileSize;
 //					System.out.println("for upper: "+Cx+" "+Cy+" ");
-					blueVis[Cx][Cy]=true;
+					blueVis[Cx+maze.col][Cy+maze.row]=true;
 				}
-				if(d.x>=0&&d.x<maze.getWidth()&&d.y>=0&&d.y<maze.getHeight()&&!blueVis[d.x/tileSize][d.y/tileSize]) {
+				if(!blueVis[d.x/tileSize+maze.col][d.y/tileSize+maze.row]) {
 					blueStore.enqueue(d.x, d.y);
 					int Cx=d.x/tileSize,Cy=d.y/tileSize;
 //					System.out.println("for lower: "+Cx+" "+Cy+" ");
-					blueVis[Cx][Cy]=true;
+					blueVis[Cx+maze.col][Cy+maze.row]=true;
 				}
 			}
 			for(int i=0;i<blueVis.length;i++) {
