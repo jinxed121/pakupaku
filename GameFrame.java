@@ -164,14 +164,16 @@ class GameFrame extends JFrame {
 			if(!maze.cherryExists) maze.spawnCherry(player.x,player.y);
 		});
 		ghostRedLoop=new Timer(250, _ -> {
-			redFind();
+			repath(red,redPath,this::redFind);
 		});
 		ghostPinkLoop=new Timer(250, _ -> {
-			pinkFind();
-		});ghostBlueLoop=new Timer(250, _ -> {
-			blueFind();
-		});ghostGreenLoop=new Timer(250, _ -> {
-			greenFind();
+			repath(pink,pinkPath,this::pinkFind);
+		});
+		ghostBlueLoop=new Timer(250, _ -> {
+			repath(blue,bluePath,this::blueFind);
+		});
+		ghostGreenLoop=new Timer(250, _ -> {
+			repath(green,greenPath,this::greenFind);
 		});
 		gameLoop.start();
 		pelletPowerupLoop.start();
@@ -281,10 +283,10 @@ class GameFrame extends JFrame {
 	}
 	
 	private void updateGhosts() {
-		updateRed(); 
-		updateGreen();
-		updateBlue();
-		updatePink();
+		updateGhost(redPath,red);
+		updateGhost(pinkPath,pink);
+		updateGhost(greenPath,green);
+		updateGhost(bluePath,blue);
 	}
 	
 	private boolean isInBounds(int x, int y) { return (x>=0 && x<col && y>=0 && y<row); } 
@@ -319,6 +321,7 @@ class GameFrame extends JFrame {
 		}
 	}
 	private int[] reverseBfs(Queue store, boolean[][] vis, int startX, int startY) { // run back till u find a non-wall
+		
 		store.enqueue(startX, startY);
 		vis[startX][startY]=true;
 		
@@ -347,6 +350,55 @@ class GameFrame extends JFrame {
 		return newTarget;
 	}
 	
+	private void following(int startX,int startY,int targetX,int targetY,Point[][] parents,Stack path) {
+		int i=(targetX)/tileSize,j=(targetY)/tileSize;
+		if(parents[i][j]==null) return;
+		int CX=startX/tileSize,CY=startY/tileSize;
+		while(i!=CX||j!=CY) {
+			path.push(i*tileSize,j*tileSize);
+			Point p=parents[i][j];
+			i=p.x;
+			j=p.y;
+		}
+	}
+	
+	private void updateGhost(Stack path,Entity ghost) {
+		if(path.isEmpty()) return;
+		int[] next=path.peek();
+		Point tar=new Point(next[0],next[1]);
+
+		if(ghost.x<tar.x) {
+			ghost.x=(int)Math.min(ghost.x+ghostSpeed,tar.x);
+			ghost.movementDirection=Direction.right;
+		}
+		else if(ghost.x>tar.x) {
+			ghost.x=(int)Math.max(ghost.x-ghostSpeed,tar.x);
+			ghost.movementDirection=Direction.left;
+		}
+		else if(ghost.y<tar.y) {
+			ghost.y=(int)Math.min(ghost.y+ghostSpeed,tar.y);
+			ghost.movementDirection=Direction.down;
+		}
+		else if(ghost.y>tar.y) {
+			ghost.y=(int)Math.max(ghost.y-ghostSpeed,tar.y);
+			ghost.movementDirection=Direction.up;
+		}
+		if(ghost.x==tar.x&&ghost.y==tar.y) path.pop();
+	}
+	
+	private void repath(Entity g, Stack path, Runnable find) {
+		int realX=g.x, realY=g.y;
+		if(realX%tileSize==0&&realY%tileSize==0) {
+			find.run();
+			return;
+		}
+		if(path.isEmpty()) return;
+		int nextX=path.peek()[0], nextY=path.peek()[1];
+		g.x=nextX; g.y=nextY;      // search from the tile it's moving to
+		find.run();
+		g.x=realX; g.y=realY;      // put it back
+		path.push(nextX,nextY);    // finish the current step first
+	}
 	
 	// red ghost movement:
 	int targetRedX, targetRedY;
@@ -363,45 +415,12 @@ class GameFrame extends JFrame {
 		targetRedX=player.x+playerSize/2;
 		targetRedY=player.y+playerSize/2;
 		
+		targetRedX=Math.max(0,Math.min(targetRedX, (col-1)*tileSize));
+		targetRedY=Math.max(0,Math.min(targetRedY, (row-1)*tileSize));
+		
 		bfs(redStore, redVis, redParents, red.x, red.y, targetRedX, targetRedY);
 		
-		if(redVis[targetRedX/tileSize][targetRedY/tileSize]) redFollowing();
-	}
-	
-	private void redFollowing() {
-		int i=targetRedX/tileSize, j=targetRedY/tileSize;
-		if(redParents[i][j]==null) return;
-		
-		int CredX=red.x/tileSize,CredY=red.y/tileSize; 	
-		while(i!=CredX||j!=CredY) {
-			redPath.push(i*tileSize,j*tileSize);
-			Point p=redParents[i][j];
-			i=p.x;
-			j=p.y;
-		}
-	}
-	private void updateRed() {
-		if(redPath.isEmpty()) return;
-		int[] redNext=redPath.peek();
-		Point tar=new Point(redNext[0],redNext[1]);
-
-		if(red.x<tar.x) {
-			red.x=(int)Math.min(red.x+ghostSpeed,tar.x);
-			red.movementDirection=Direction.right;
-		}
-		else if(red.x>tar.x) {
-			red.x=(int)Math.max(red.x-ghostSpeed,tar.x);
-			red.movementDirection=Direction.left;
-		}
-		else if(red.y<tar.y) {
-			red.y=(int)Math.min(red.y+ghostSpeed,tar.y);
-			red.movementDirection=Direction.down;
-		}
-		else if(red.y>tar.y) {
-			red.y=(int)Math.max(red.y-ghostSpeed,tar.y);
-			red.movementDirection=Direction.up;
-		}
-		if(red.x==tar.x&&red.y==tar.y) redPath.pop();
+		if(redVis[targetRedX/tileSize][targetRedY/tileSize]) following(red.x,red.y,targetRedX,targetRedY,redParents,redPath);
 	}
 	
 	// pink ghost movement
@@ -415,6 +434,7 @@ class GameFrame extends JFrame {
 		int[] newTargetPink=reverseBfs(pinkStore, pinkVis, targetPinkX/tileSize, targetPinkY/tileSize);
 		targetPinkX=newTargetPink[0];
 		targetPinkY=newTargetPink[1];
+		pinkStore.clear();
 	}
 	
 	private void pinkFind() {
@@ -438,46 +458,15 @@ class GameFrame extends JFrame {
 			getTheNearestReachablePoint();
 			pinkVis=new boolean[col+1][row+1];	
 		}
+		
 		if(pink.x/tileSize==(targetPinkX)/tileSize&&pink.y/tileSize == (targetPinkY)/tileSize) return;
 		pinkStore.clear();
 		
 		bfs(pinkStore, pinkVis, pinkParents, pink.x, pink.y,targetPinkX, targetPinkY);
 		
-		if(pinkVis[targetPinkX/tileSize][targetPinkY/tileSize]) pinkFollowing();
-	}
-	private void pinkFollowing() {
-		int i=(targetPinkX)/tileSize,j=(targetPinkY)/tileSize;
-		if(pinkParents[i][j]==null) return;
-		int CpinkX=pink.x/tileSize,CpinkY=pink.y/tileSize;
-		while(i!=CpinkX||j!=CpinkY) {
-			pinkPath.push(i*tileSize,j*tileSize);
-			Point p=pinkParents[i][j];
-			i=p.x;
-			j=p.y;
-		}
+		if(pinkVis[targetPinkX/tileSize][targetPinkY/tileSize]) following(pink.x,pink.y,targetPinkX,targetPinkY,pinkParents,pinkPath);
 	}
 	
-	private void updatePink() {
-		if(pinkPath.isEmpty()) return;
-		Point tar=new Point(pinkPath.peek()[0],pinkPath.peek()[1]);
-
-		if(pink.x<tar.x) {
-			pink.x=(int)Math.min(pink.x+ghostSpeed,tar.x);
-			pink.movementDirection=Direction.right;
-		}
-		else if(pink.x>tar.x) {
-			pink.x=(int)Math.max(pink.x-ghostSpeed,tar.x);
-			pink.movementDirection=Direction.left;
-		}
-		else if(pink.y<tar.y) {
-			pink.y=(int)Math.min(pink.y+ghostSpeed,tar.y);
-		}
-		else if(pink.y>tar.y) pink.y=(int)Math.max(pink.y-ghostSpeed,tar.y);
-		
-		if(pink.x==tar.x&&pink.y==tar.y) pinkPath.pop();
-	}
-
-
 	// green ghost movement:
 	int targetGreenX,targetGreenY;
 	boolean[][] greenVis;
@@ -501,31 +490,7 @@ class GameFrame extends JFrame {
 		
 	    bfs(greenStore, greenVis, greenParents, green.x, green.y, targetGreenX, targetGreenY);
 
-		if(greenVis[targetGreenX/tileSize][targetGreenY/tileSize]) greenFollowing();
-	}
-	
-	private void greenFollowing() {
-		int i=(targetGreenX)/tileSize,j=(targetGreenY)/tileSize;;
-		if(greenParents[i][j]==null) return;
-		int CgreenX=green.x/tileSize,CgreenY=green.y/tileSize;
-		while(i!=CgreenX||j!=CgreenY) {
-			greenPath.push(i*tileSize,j*tileSize);
-			Point p=greenParents[i][j];
-			i=p.x;
-			j=p.y;
-		}
-	}
-
-	private void updateGreen() {
-		if(greenPath.isEmpty()) return;
-		Point tar=new Point(greenPath.peek()[0],greenPath.peek()[1]);
-		
-		if(green.x<tar.x) green.x=(int)Math.min(green.x+ghostSpeed,tar.x);
-		else if(green.x>tar.x) green.x=(int)Math.max(green.x-ghostSpeed,tar.x);
-		else if(green.y<tar.y) green.y=(int)Math.min(green.y+ghostSpeed,tar.y);
-		else if(green.y>tar.y) green.y=(int)Math.max(green.y-ghostSpeed,tar.y);
-		
-		if(green.x==tar.x&&green.y==tar.y) greenPath.pop();
+		if(greenVis[targetGreenX/tileSize][targetGreenY/tileSize]) following(green.x,green.y,targetGreenX,targetGreenY,greenParents,greenPath);
 	}
 		
 		
@@ -537,37 +502,10 @@ class GameFrame extends JFrame {
 		blueStore.clear();
 		blueVis=new boolean[col+1][row+1];
 		
-		blueStore.enqueue(targetBlueX/tileSize, targetBlueY/tileSize);
-		blueVis[targetBlueX/tileSize][targetBlueY/tileSize] = true;
-		while(!blueStore.isEmpty()) {
-			int x=blueStore.peek()[0],y=blueStore.peek()[1];
-			blueStore.dequeue();
-			Point l=new Point(x-1,y);
-			Point r=new Point(x+1,y);
-			Point d=new Point(x,y+1);
-			Point u=new Point(x,y-1);
-			if(x>=0&&x<col&&y>=0&&y<row&&!maze.isWallAtPixel(x*tileSize,y*tileSize,playerSize)) {
-				targetBlueX=x*tileSize;
-				targetBlueY=y*tileSize;
-				break;
-			}
-			if(l.x>=0&&l.x<col&&l.y>=0&&l.y<row&&!blueVis[l.x][l.y]) {
-				blueStore.enqueue(l.x, l.y);
-				blueVis[l.x][l.y]=true;
-			}
-			if(r.x>=0&&r.x<col&&r.y>=0&&r.y<row&&!blueVis[r.x][r.y]) {
-				blueStore.enqueue(r.x, r.y);
-				blueVis[r.x][r.y]=true;
-			}
-			if(d.x>=0&&d.x<col&&d.y>=0&&d.y<row&&!blueVis[d.x][d.y]) {
-				blueStore.enqueue(d.x, d.y);
-				blueVis[d.x][d.y]=true;
-			}
-			if(u.x>=0&&u.x<col&&u.y>=0&&u.y<row&&!blueVis[u.x][u.y]) {
-				blueStore.enqueue(u.x, u.y);
-				blueVis[u.x][u.y]=true;
-			}
-		}
+		int[] newTargetBlue=reverseBfs(blueStore, blueVis, targetBlueX/tileSize, targetBlueY/tileSize);
+		targetBlueX=newTargetBlue[0];
+		targetBlueY=newTargetBlue[1];
+		blueStore.clear();
 	}
 	private void blueFind() {
 		if(blue.x%tileSize!=0||blue.y%tileSize!=0) return;
@@ -593,65 +531,10 @@ class GameFrame extends JFrame {
 		}
 
 		if(blue.x/tileSize==(targetBlueX)/tileSize&&blue.y/tileSize == (targetBlueY)/tileSize) return;
+	    bfs(blueStore,blueVis,blueParents,blue.x,blue.y,targetBlueX,targetBlueY);
 		
-		blueStore.enqueue(blue.x/tileSize, blue.y/tileSize);
-	    blueVis[blue.x/tileSize][blue.y/tileSize] = true;
-		while(!blueStore.isEmpty()) {
-			int x=blueStore.peek()[0],y=blueStore.peek()[1];
-			blueStore.dequeue();
-			Point l=new Point(x-1,y);
-			Point r=new Point(x+1,y);
-			Point d=new Point(x,y+1);
-			Point u=new Point(x,y-1);
-			if(x==((targetBlueX)/tileSize)&&y==((targetBlueY)/tileSize)) break;
-			if(l.x>=0&&l.x<col&&l.y>=0&&l.y<row&&!maze.isWallAtPixel(l.x*tileSize, l.y*tileSize, playerSize)&&!blueVis[l.x][l.y]) {
-				blueStore.enqueue(l.x, l.y);
-				blueParents[l.x][l.y]=new Point(x,y);
-				blueVis[l.x][l.y]=true;
-			}
-			if(r.x>=0&&r.x<col&&r.y>=0&&r.y<row&&!maze.isWallAtPixel(r.x*tileSize, r.y*tileSize, playerSize)&&!blueVis[r.x][r.y]) {
-				blueStore.enqueue(r.x, r.y);
-				blueParents[r.x][r.y]=new Point(x,y);
-				blueVis[r.x][r.y]=true;
-			}
-			if(u.x>=0&&u.x<col&&u.y>=0&&u.y<row&&!maze.isWallAtPixel(u.x*tileSize, u.y*tileSize, playerSize)&&!blueVis[u.x][u.y]) {
-				blueStore.enqueue(u.x, u.y);
-				blueParents[u.x][u.y]=new Point(x,y);
-				blueVis[u.x][u.y]=true;
-			}
-			if(d.x>=0&&d.x<col&&d.y>=0&&d.y<row&&!maze.isWallAtPixel(d.x*tileSize, d.y*tileSize, playerSize)&&!blueVis[d.x][d.y]) {
-				blueStore.enqueue(d.x, d.y);
-				blueParents[d.x][d.y]=new Point(x,y);
-				blueVis[d.x][d.y]=true;
-			}
-		}
-		
-		if(blueVis[targetBlueX/tileSize][targetBlueY/tileSize]) blueFollowing();
+		if(blueVis[targetBlueX/tileSize][targetBlueY/tileSize]) following(blue.x,blue.y,targetBlueX,targetBlueY,blueParents,bluePath);
 	}
-	private void blueFollowing() {
-		int i=(targetBlueX)/tileSize,j=(targetBlueY)/tileSize;
-		if(blueParents[i][j]==null) return;
-		int CblueX=blue.x/tileSize,CblueY=blue.y/tileSize;
-		while(i!=CblueX||j!=CblueY) {
-			bluePath.push(i*tileSize,j*tileSize);
-			Point p=blueParents[i][j];
-			i=p.x;
-			j=p.y;
-		}
-	}
-
-	private void updateBlue() {
-		if(bluePath.isEmpty()) return;
-		Point tar=new Point(bluePath.peek()[0],bluePath.peek()[1]);
-
-		if(blue.x<tar.x) blue.x=(int)Math.min(blue.x+ghostSpeed,tar.x);
-		else if(blue.x>tar.x) blue.x=(int)Math.max(blue.x-ghostSpeed,tar.x);
-		else if(blue.y<tar.y) blue.y=(int)Math.min(blue.y+ghostSpeed,tar.y);
-		else if(blue.y>tar.y) blue.y=(int)Math.max(blue.y-ghostSpeed,tar.y);
-		
-		if(blue.x==tar.x&&blue.y==tar.y) bluePath.pop();
-	}
-	
 	
 	private void gameOver() {
 		normalMove.fadeOut();
