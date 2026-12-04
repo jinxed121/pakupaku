@@ -1,7 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-
+import java.io.File;
 @SuppressWarnings("serial")
 class GameFrame extends JFrame {
 	protected int playerDX=0, playerDY=0, nextDX=playerDX, nextDY=playerDY;
@@ -14,7 +14,7 @@ class GameFrame extends JFrame {
 	protected double ghostSpeed=3+(double)Maze.eatenPellets/(2.0*totalPellets);
 	
 	protected Entity player, red, blue, green, pink;
-	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostLoop;
+	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostRedLoop,ghostPinkLoop,ghostGreenLoop,ghostBlueLoop;
 	private SoundEffect normalMove=new SoundEffect("assets/LagTrain.wav");
 	
 	String playerName;
@@ -176,14 +176,31 @@ class GameFrame extends JFrame {
 		cherryLoop=new Timer(3000, _ -> {
 			if(!maze.cherryExists) maze.spawnCherry(player.x,player.y);
 		});
-		ghostLoop=new Timer(250, _ -> {
+		ghostRedLoop=new Timer(250, _ -> {
+			redFind();
+		});
+		ghostPinkLoop=new Timer(250, _ -> {
+			pinkFind();
+		});ghostBlueLoop=new Timer(250, _ -> {
+			blueFind();
+		});ghostGreenLoop=new Timer(250, _ -> {
+			greenFind();
 		});
 		gameLoop.start();
 		pelletPowerupLoop.start();
 		cherryLoop.start();
-		ghostLoop.setInitialDelay(0); // run initially at 0ms, then every 250ms
-		ghostLoop.start();
 		normalMove.play();
+		ghostRedLoop.setInitialDelay(2000); 
+		ghostRedLoop.start();
+		
+		ghostPinkLoop.setInitialDelay(4000);
+		ghostPinkLoop.start();
+		
+		ghostGreenLoop.setInitialDelay(6000);
+		ghostGreenLoop.start();
+		
+		ghostBlueLoop.setInitialDelay(8000); 
+		ghostBlueLoop.start();
 		
 		addKeyListener(new KeyAdapter() {
 			@Override
@@ -233,11 +250,6 @@ class GameFrame extends JFrame {
 	
 	
 	private void updateGame() {
-
-		redFind();
-		greenFind();
-		blueFind();
-		pinkFind();
 		updatePlayer();
 		updateGhosts();
 		updateHUD();
@@ -281,10 +293,14 @@ class GameFrame extends JFrame {
 	
 	private void updateGhosts() {
 		
-		updateRed(); 
-		updateGreen();
-		updateBlue();
-		updatePink();
+//		if(redPath.isEmpty())
+			updateRed(); 
+//		if(greenPath.isEmpty()) 
+			updateGreen();
+//		if(bluePath.isEmpty())
+			updateBlue();
+//		if(pinkPath.isEmpt
+				updatePink();
 	}
 	
 	// red ghost movement:
@@ -509,7 +525,10 @@ class GameFrame extends JFrame {
 		Queue greenStore=new Queue();
 		targetGreenX=player.x; targetGreenY=player.y;
 		double dis=Math.sqrt((player.x-green.x)*(player.x-green.x)+(player.y-green.y)*(player.y-green.y))/tileSize;
-		if(dis<=8) { targetGreenX=tileSize; targetGreenY=15*tileSize;}
+		if(dis<=8) {
+			targetGreenX=tileSize; targetGreenY=15*tileSize;
+			
+		}
 		targetGreenX=Math.max(0, Math.min(targetGreenX, (col-1)*tileSize));
 		targetGreenY=Math.max(0, Math.min(targetGreenY, (row-1)*tileSize));
 		greenStore.enqueue(green.x/tileSize, green.y/tileSize);
@@ -712,7 +731,10 @@ class GameFrame extends JFrame {
 		gameLoop.stop();
 		pelletPowerupLoop.stop();
 		cherryLoop.stop();
-		ghostLoop.stop();
+		ghostRedLoop.stop();
+		ghostPinkLoop.stop();
+		ghostGreenLoop.stop();
+		ghostBlueLoop.stop();
 		Timer delay = new Timer(2000, _ -> {
 			ScoreEntry entry=new ScoreEntry(playerName, maze.score);
 			SB.add(entry);
