@@ -147,12 +147,10 @@ class GameFrame extends JFrame {
 			if(!thirdPowerup && Maze.eatenPellets>=3*totalPellets) {
 				maze.spawnPowerup();
 				thirdPowerup=true;
-				System.out.println("Spawning third powerup");
 			}
 			else if(!secondPowerup && Maze.eatenPellets>=totalPellets) {
 				maze.spawnPowerup();
 				secondPowerup=true;
-				System.out.println("Spawning second powerup");
 			}
 		    Toolkit.getDefaultToolkit().sync(); // forces screen to refresh instantly instead of trying to optimize 
 		});
