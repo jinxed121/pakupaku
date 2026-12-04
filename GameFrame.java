@@ -10,7 +10,7 @@ class GameFrame extends JFrame {
 
 	private final int totalPellets=617, tileSize=Maze.tileSize;
 	protected boolean secondPowerup=false, thirdPowerup=false;
-	protected final int playerSize=25, playerSpeed=(int)(0.18*tileSize);
+	protected final int playerSize=25, playerSpeed=(int)(0.2*tileSize);
 	protected double ghostSpeed=3+(double)Maze.eatenPellets/(2.0*totalPellets);
 	
 	protected Entity player, red, blue, green, pink;
@@ -253,7 +253,7 @@ class GameFrame extends JFrame {
 		}
 		player.x+=playerDX;
 		player.y+=playerDY;
-	    int fullCycle=col*tileSize+playerSize;
+	    int fullCycle=col*tileSize+tileSize;
 	    player.x=(player.x+playerSize+fullCycle)%fullCycle-playerSize;
 	}
 	private boolean updateMaze() {
