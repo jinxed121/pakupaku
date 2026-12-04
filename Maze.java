@@ -27,7 +27,7 @@ class Maze extends JPanel {
 	};
 	
 	private SoundEffect chompSound=new SoundEffect("assets/pakupaku_waka.wav");
-	
+	protected final int row=map.length,col=map[0].length;
 	protected final static int tileSize=25;
 	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
@@ -67,8 +67,8 @@ class Maze extends JPanel {
 		g2.drawLine(35*tileSize+2, 5*tileSize+tileSize/2, 37*tileSize-2, 5*tileSize+tileSize/2);
 		
 		g2.setStroke(new BasicStroke(3));
-		for(int r=0;r<map.length;r++) {
-			for(int c=0;c<map[r].length;c++) {
+		for(int r=0;r<row;r++) {
+			for(int c=0;c<col;c++) {
 				int x=c*tileSize, y=r*tileSize;
 				if(map[r][c]==1) {
 					g2.setColor(Color.BLUE);
@@ -151,7 +151,7 @@ class Maze extends JPanel {
 		Rectangle playerRect=player.bounds();
 		int c=(playerRect.x+playerRect.width/2)/tileSize;
 		int r=(playerRect.y+playerRect.height/2)/tileSize;
-		if(r<0 || c<0 || r>=map.length || c>=map[r].length) return;
+		if(r<0 || c<0 || r>=row || c>=col) return;
 		if(map[r][c]==2) {
 			map[r][c]=0;
 			pelletTimer.add(new timer(r,c,0));
@@ -223,8 +223,35 @@ class Maze extends JPanel {
 		}
 		if(modified) repaint();
 	}
+	protected boolean isPowerUp() {
+		return map[player.y/tileSize][player.x/tileSize]==4;
+	}
 	protected void activatePowerup() {
-		// swap ghosts to have rng movement at intersections
+		for(Entity ghost:ghosts) {
+			switch(ghost.movementDirection){
+				case Direction.up:
+					ghost.targetY=(row-1)*tileSize;
+					ghost.targetX=(col-1)*tileSize;
+					break;
+				case Direction.down:
+					ghost.targetY=tileSize;
+					ghost.targetX=tileSize;
+					break;
+				case Direction.left:
+					ghost.targetY=(row-1)*tileSize;
+					ghost.targetX=(col-1)*tileSize;
+					break;
+				case Direction.right:
+					ghost.targetY=tileSize;
+					ghost.targetX=tileSize;
+					break;
+				default:
+					ghost.targetY=tileSize;
+					ghost.targetX=tileSize;
+					break;
+			}
+		}
+//		
 	}
 	
 	protected boolean playerDeath() {
