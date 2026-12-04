@@ -177,10 +177,6 @@ class GameFrame extends JFrame {
 			if(!maze.cherryExists) maze.spawnCherry(player.x,player.y);
 		});
 		ghostLoop=new Timer(250, _ -> {
-			redFind();
-			greenFind();
-			blueFind();
-			pinkFind();
 		});
 		gameLoop.start();
 		pelletPowerupLoop.start();
@@ -237,7 +233,11 @@ class GameFrame extends JFrame {
 	
 	
 	private void updateGame() {
-		
+
+		redFind();
+		greenFind();
+		blueFind();
+		pinkFind();
 		updatePlayer();
 		updateGhosts();
 		updateHUD();
@@ -353,17 +353,24 @@ class GameFrame extends JFrame {
 		int[] redNext=redPath.peek();
 		Point tar=new Point(redNext[0],redNext[1]);
 
-		if(red.x<tar.x) red.x=(int)Math.min(red.x+ghostSpeed,tar.x);
-		else if(red.x>tar.x) red.x=(int)Math.max(red.x-ghostSpeed,tar.x);
-		else if(red.y<tar.y) red.y=(int)Math.min(red.y+ghostSpeed,tar.y);
-		else if(red.y>tar.y) red.y=(int)Math.max(red.y-ghostSpeed,tar.y);
-		
+		if(red.x<tar.x) {
+			red.x=(int)Math.min(red.x+ghostSpeed,tar.x);
+			red.dir=Entity.Direction.right;
+		}
+		else if(red.x>tar.x) {
+			red.x=(int)Math.max(red.x-ghostSpeed,tar.x);
+			red.dir=Entity.Direction.left;
+		}
+		else if(red.y<tar.y) {
+			red.y=(int)Math.min(red.y+ghostSpeed,tar.y);
+			red.dir=Entity.Direction.down;
+		}
+		else if(red.y>tar.y) {
+			red.y=(int)Math.max(red.y-ghostSpeed,tar.y);
+			red.dir=Entity.Direction.up;
+		}
 		if(red.x==tar.x&&red.y==tar.y) redPath.pop();
 	}
-//	private Direction getDirectionRed() {
-//		p.path
-//	}
-	// pink ghost movement:
 	int targetPinkX, targetPinkY;
 	boolean[][] pinkVis;
 	Point[][] pinkParents;
@@ -473,9 +480,17 @@ class GameFrame extends JFrame {
 		if(pinkPath.isEmpty()) return;
 		Point tar=new Point(pinkPath.peek()[0],pinkPath.peek()[1]);
 
-		if(pink.x<tar.x) pink.x=(int)Math.min(pink.x+ghostSpeed,tar.x);
-		else if(pink.x>tar.x) pink.x=(int)Math.max(pink.x-ghostSpeed,tar.x);
-		else if(pink.y<tar.y) pink.y=(int)Math.min(pink.y+ghostSpeed,tar.y);
+		if(pink.x<tar.x) {
+			pink.x=(int)Math.min(pink.x+ghostSpeed,tar.x);
+			pink.dir=Entity.Direction.right;
+		}
+		else if(pink.x>tar.x) {
+			pink.x=(int)Math.max(pink.x-ghostSpeed,tar.x);
+			pink.dir=Entity.Direction.left;
+		}
+		else if(pink.y<tar.y) {
+			pink.y=(int)Math.min(pink.y+ghostSpeed,tar.y);
+		}
 		else if(pink.y>tar.y) pink.y=(int)Math.max(pink.y-ghostSpeed,tar.y);
 		
 		if(pink.x==tar.x&&pink.y==tar.y) pinkPath.pop();
