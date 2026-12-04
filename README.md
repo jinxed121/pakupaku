@@ -14,7 +14,7 @@ Both should print version 22 or higher. If `javac` isn't recognized, follow the 
 
 ## Installing a JDK
 
-1. Download the **Temurin JDK** (version 25 LTS or any version 22+) from [adoptium.net](https://adoptium.net) as the Windows `.msi` installer. It's roughly 200 MB to download.
+1. Download the **Temurin JDK** (version 25 LTS or any version 22+) from https://adoptium.net as the Windows `.msi` installer. It's roughly 100-200MB to download.
 2. In the installer, enable **Add to PATH** and **Set JAVA_HOME**.
 3. Close and reopen your terminal, then run `javac -version` to confirm.
 
@@ -40,7 +40,7 @@ java Pakupaku
 | `A` / `←` | Move left |
 | `D` / `→` | Move right |
 
-Pac-Man keeps moving until he hits a wall. Press a direction early and he will turn at the next opening.
+Pakupaku keeps moving until he hits a wall. Press a direction early and he will turn at the next opening.
 
 ## Troubleshooting
 
