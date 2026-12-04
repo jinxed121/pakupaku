@@ -11,10 +11,10 @@ class GameFrame extends JFrame {
 	private final int totalPellets=281, tileSize=Maze.tileSize;
 	protected boolean secondPowerup=false, thirdPowerup=false;
 	protected final int playerSize=20, playerSpeed=(int)(0.2*tileSize);
-	protected double ghostSpeed=3+(double)Maze.eatenPellets/(2.0*totalPellets);
+	protected double ghostSpeed=3+(double)Maze.eatenPellets/totalPellets;
 	
 	protected Entity player, red, blue, green, pink;
-	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostRedLoop,ghostPinkLoop,ghostGreenLoop,ghostBlueLoop;
+	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostRedLoop, ghostPinkLoop, ghostGreenLoop, ghostBlueLoop;
 	private SoundEffect normalMove=new SoundEffect("assets/LagTrain.wav");
 	
 	String playerName;
@@ -321,7 +321,6 @@ class GameFrame extends JFrame {
 		}
 	}
 	private int[] reverseBfs(Queue store, boolean[][] vis, int startX, int startY) { // run back till u find a non-wall
-		
 		store.enqueue(startX, startY);
 		vis[startX][startY]=true;
 		
@@ -350,7 +349,7 @@ class GameFrame extends JFrame {
 		return newTarget;
 	}
 	
-	private void following(int startX,int startY,int targetX,int targetY,Point[][] parents,Stack path) {
+	private void following(int startX, int startY, int targetX, int targetY, Point[][] parents, Stack path) {
 		int i=(targetX)/tileSize,j=(targetY)/tileSize;
 		if(parents[i][j]==null) return;
 		int CX=startX/tileSize,CY=startY/tileSize;
@@ -427,15 +426,6 @@ class GameFrame extends JFrame {
 	int targetPinkX, targetPinkY;
 	boolean[][] pinkVis;
 	Point[][] pinkParents;
-	public void getTheNearestReachablePoint() {
-		pinkStore.clear();
-		pinkVis=new boolean[col+1][row+1];
-		
-		int[] newTargetPink=reverseBfs(pinkStore, pinkVis, targetPinkX/tileSize, targetPinkY/tileSize);
-		targetPinkX=newTargetPink[0];
-		targetPinkY=newTargetPink[1];
-		pinkStore.clear();
-	}
 	
 	private void pinkFind() {
 		if(pink.x%tileSize!=0 || pink.y%tileSize!=0) return;
@@ -455,12 +445,14 @@ class GameFrame extends JFrame {
 		targetPinkY=Math.max(0,Math.min(targetPinkY, (row-1)*tileSize));
 		
 		if(maze.isWallAtPixel(targetPinkX,targetPinkY,playerSize)) {
-			getTheNearestReachablePoint();
-			pinkVis=new boolean[col+1][row+1];	
+			int[] newTargetPink=reverseBfs(pinkStore, pinkVis, targetPinkX/tileSize, targetPinkY/tileSize);
+			targetPinkX=newTargetPink[0];
+			targetPinkY=newTargetPink[1];
+			pinkStore.clear();
+			pinkVis=new boolean[col+1][row+1];
 		}
 		
-		if(pink.x/tileSize==(targetPinkX)/tileSize&&pink.y/tileSize == (targetPinkY)/tileSize) return;
-		pinkStore.clear();
+		if(pink.x/tileSize==(targetPinkX)/tileSize && pink.y/tileSize==(targetPinkY)/tileSize) return;
 		
 		bfs(pinkStore, pinkVis, pinkParents, pink.x, pink.y,targetPinkX, targetPinkY);
 		
@@ -498,15 +490,7 @@ class GameFrame extends JFrame {
 	int targetBlueX, targetBlueY;
 	boolean[][] blueVis;
 	Point[][] blueParents;
-	public void getTheNearestReachablePointInBlue() {
-		blueStore.clear();
-		blueVis=new boolean[col+1][row+1];
-		
-		int[] newTargetBlue=reverseBfs(blueStore, blueVis, targetBlueX/tileSize, targetBlueY/tileSize);
-		targetBlueX=newTargetBlue[0];
-		targetBlueY=newTargetBlue[1];
-		blueStore.clear();
-	}
+	
 	private void blueFind() {
 		if(blue.x%tileSize!=0||blue.y%tileSize!=0) return;
 		bluePath.clear();
@@ -526,11 +510,15 @@ class GameFrame extends JFrame {
 		targetBlueX=Math.max(0, Math.min(targetBlueX, (col-1)*tileSize));
 		targetBlueY=Math.max(0, Math.min(targetBlueY, (row-1)*tileSize));
 		if(maze.isWallAtPixel(targetBlueX,targetBlueY,playerSize)) {
-			getTheNearestReachablePointInBlue();
+			int[] newTargetBlue=reverseBfs(blueStore, blueVis, targetBlueX/tileSize, targetBlueY/tileSize);
+			targetBlueX=newTargetBlue[0];
+			targetBlueY=newTargetBlue[1];
+			blueStore.clear();
 			blueVis=new boolean[col+1][row+1];
 		}
-
+		
 		if(blue.x/tileSize==(targetBlueX)/tileSize&&blue.y/tileSize == (targetBlueY)/tileSize) return;
+		
 	    bfs(blueStore,blueVis,blueParents,blue.x,blue.y,targetBlueX,targetBlueY);
 		
 		if(blueVis[targetBlueX/tileSize][targetBlueY/tileSize]) following(blue.x,blue.y,targetBlueX,targetBlueY,blueParents,bluePath);
@@ -545,7 +533,8 @@ class GameFrame extends JFrame {
 		ghostPinkLoop.stop();
 		ghostGreenLoop.stop();
 		ghostBlueLoop.stop();
-		Timer delay = new Timer(2000, _ -> {
+		
+		Timer delay = new Timer(1000, _ -> {
 			ScoreEntry entry=new ScoreEntry(playerName, maze.score);
 			SB.add(entry);
 			new EndScreen(SB, entry).setVisible(true);
