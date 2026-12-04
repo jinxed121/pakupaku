@@ -198,7 +198,7 @@ class GameFrame extends JFrame {
 		setFocusable(true);
 }	
 	
-	private Direction currentDirection=Direction.none;
+	private Direction currentDirection=Direction.right;
 	private void handleKey(int keyCode) {
 		Direction pressedDirection=switch(keyCode) {
 			case KeyEvent.VK_W, KeyEvent.VK_UP -> Direction.up;
@@ -360,7 +360,9 @@ class GameFrame extends JFrame {
 		
 		if(red.x==tar.x&&red.y==tar.y) redPath.pop();
 	}
-	
+//	private Direction getDirectionRed() {
+//		p.path
+//	}
 	// pink ghost movement:
 	int targetPinkX, targetPinkY;
 	boolean[][] pinkVis;
