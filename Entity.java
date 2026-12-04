@@ -1,12 +1,12 @@
 import java.awt.Rectangle;
 
-
 class Entity {
-	int x,y,targetX,targetY;
+	int x, y, targetX, targetY;
+	boolean frightenedState=false;
 	Direction movementDirection;
 	final Rectangle hitbox;
 	
-	Entity(int x, int y, Rectangle hitbox,ghostState state) {
+	Entity(int x, int y, Rectangle hitbox) {
 		this.x=x;
 		this.y=y;
 		this.hitbox=hitbox;

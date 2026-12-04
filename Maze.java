@@ -26,9 +26,9 @@ class Maze extends JPanel {
 		      {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
 	};
 	
-	private SoundEffect chompSound=new SoundEffect("assets/pakupaku_waka.wav");
 	protected final int row=map.length,col=map[0].length;
 	protected final static int tileSize=25;
+	private final int powerupDuration=5000;
 	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
 	protected final int pelletSize=6, pelletOffset=(tileSize-pelletSize)/2;
@@ -39,9 +39,13 @@ class Maze extends JPanel {
 	protected int score=0;
 	protected final int pelletPoints=10, cherryPoints=1000;
 	
+	private SoundEffect chompSound=new SoundEffect("assets/pakupaku_waka.wav");
+	
 	protected static final Random rand=new Random();
 	
 	private LinkedList pelletTimer, powerupTimer;
+	
+	private Timer redFrightened, pinkFrightened, blueFrightened, greenFrightened;
 	
 	public Maze(Entity player, Entity[] ghosts) {
 		this.player=player;
@@ -52,6 +56,12 @@ class Maze extends JPanel {
 		setAlignmentX(0.0f);
 		setAlignmentY(0.0f);
 		setPreferredSize(boardSize);
+		
+		redFrightened=new Timer(powerupDuration, _ -> { ghosts[0].frightenedState=false; });
+		pinkFrightened=new Timer(powerupDuration, _ -> { ghosts[1].frightenedState=false; });
+		blueFrightened=new Timer(powerupDuration, _ -> { ghosts[2].frightenedState=false; });
+		greenFrightened=new Timer(powerupDuration, _ -> { ghosts[3].frightenedState=false; });
+		
 		pelletTimer=new LinkedList();
 		powerupTimer=new LinkedList();
 	}
@@ -209,7 +219,7 @@ class Maze extends JPanel {
 			int r=old.r(), c=old.c();
 			timer current=new timer(r,c,old.time()+pelletPowerupTimer); // increase timer by pelletPowerupTimer
 			trav.data=current; 
-			if(current.time()>=5000) { // respawn after 5 seconds 
+			if(current.time()>=5000) { // respawn after 5 seconds  
 				if(map[r][c]==3) cherryExists=false; 
 				map[r][c]=4;
 				prev.next=trav.next; // remove element
@@ -223,35 +233,29 @@ class Maze extends JPanel {
 		}
 		if(modified) repaint();
 	}
-	protected boolean isPowerUp() {
-		return map[player.y/tileSize][player.x/tileSize]==4;
-	}
 	protected void activatePowerup() {
-		for(Entity ghost:ghosts) {
-			switch(ghost.movementDirection){
-				case Direction.up:
-					ghost.targetY=(row-1)*tileSize;
-					ghost.targetX=(col-1)*tileSize;
-					break;
-				case Direction.down:
-					ghost.targetY=tileSize;
-					ghost.targetX=tileSize;
-					break;
-				case Direction.left:
-					ghost.targetY=(row-1)*tileSize;
-					ghost.targetX=(col-1)*tileSize;
-					break;
-				case Direction.right:
-					ghost.targetY=tileSize;
-					ghost.targetX=tileSize;
-					break;
-				default:
-					ghost.targetY=tileSize;
-					ghost.targetX=tileSize;
-					break;
-			}
-		}
-//		
+		for(Entity ghost:ghosts) ghost.frightenedState=true;
+		Entity red=ghosts[0], blue=ghosts[1], green=ghosts[2], pink=ghosts[3];
+		
+		red.targetX=35*tileSize;
+		red.targetY=6*tileSize;
+		redFrightened.setRepeats(false);
+		redFrightened.restart();
+		
+		pink.targetX=33*tileSize;
+		pink.targetY=8*tileSize;
+		pinkFrightened.setRepeats(false);
+		pinkFrightened.restart();
+		
+		blue.targetX=37*tileSize;
+		blue.targetY=8*tileSize;
+		blueFrightened.setRepeats(false);
+		blueFrightened.restart();
+		
+		green.targetX=35*tileSize;
+		green.targetY=8*tileSize;
+		greenFrightened.setRepeats(false);
+		greenFrightened.restart();
 	}
 	
 	protected boolean playerDeath() {
@@ -259,8 +263,9 @@ class Maze extends JPanel {
 		for(Entity ghost:ghosts) {
 			Rectangle gb=ghost.bounds(); gb.grow(hitboxOffset, hitboxOffset);
 			Rectangle pb=player.bounds(); pb.grow(hitboxOffset, hitboxOffset);
-			if(gb.intersects(pb)) return true;
+			if(gb.intersects(pb) && !ghost.frightenedState) return true;
 		}
 		return false;
 	}
+	
 }
