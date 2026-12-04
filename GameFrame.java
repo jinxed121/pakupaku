@@ -11,10 +11,14 @@ class GameFrame extends JFrame {
 	private final int totalPellets=281, tileSize=Maze.tileSize;
 	protected boolean secondPowerup=false, thirdPowerup=false;
 	protected final int playerSize=20, playerSpeed=(int)(0.2*tileSize);
-	protected double ghostSpeed=3+(double)Maze.eatenPellets/(2.0*totalPellets);
+	protected double ghostSpeed=3+(double)Maze.eatenPellets/totalPellets;
 	
 	protected Entity player, red, blue, green, pink;
+<<<<<<< HEAD
 	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostRedLoop,ghostPinkLoop,ghostGreenLoop,ghostBlueLoop,powerTime;
+=======
+	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostRedLoop, ghostPinkLoop, ghostGreenLoop, ghostBlueLoop;
+>>>>>>> 40d579e964e68dedc234127529632020b6cee5c4
 	private SoundEffect normalMove=new SoundEffect("assets/LagTrain.wav");
 	
 	String playerName;
@@ -141,12 +145,10 @@ class GameFrame extends JFrame {
 			if(!thirdPowerup && Maze.eatenPellets>=3*totalPellets) {
 				maze.spawnPowerup();
 				thirdPowerup=true;
-				System.out.println("Spawning third powerup");
 			}
 			else if(!secondPowerup && Maze.eatenPellets>=totalPellets) {
 				maze.spawnPowerup();
 				secondPowerup=true;
-				System.out.println("Spawning second powerup");
 			}
 		    Toolkit.getDefaultToolkit().sync(); // forces screen to refresh instantly instead of trying to optimize 
 		});
@@ -314,7 +316,6 @@ class GameFrame extends JFrame {
 		}
 	}
 	private int[] reverseBfs(Queue store, boolean[][] vis, int startX, int startY) { // run back till u find a non-wall
-		
 		store.enqueue(startX, startY);
 		vis[startX][startY]=true;
 		
@@ -343,7 +344,7 @@ class GameFrame extends JFrame {
 		return newTarget;
 	}
 	
-	private void following(int startX,int startY,int targetX,int targetY,Point[][] parents,Stack path) {
+	private void following(int startX, int startY, int targetX, int targetY, Point[][] parents, Stack path) {
 		int i=(targetX)/tileSize,j=(targetY)/tileSize;
 		if(parents[i][j]==null) return;
 		int CX=startX/tileSize,CY=startY/tileSize;
@@ -418,6 +419,7 @@ class GameFrame extends JFrame {
 	// pink ghost movement
 	boolean[][] pinkVis;
 	Point[][] pinkParents;
+<<<<<<< HEAD
 	public void getTheNearestReachablePoint() {
 		pinkStore.clear();
 		pinkVis=new boolean[col+1][row+1];
@@ -427,6 +429,8 @@ class GameFrame extends JFrame {
 		pink.targetY=newTargetPink[1];
 		pinkStore.clear();
 	}
+=======
+>>>>>>> 40d579e964e68dedc234127529632020b6cee5c4
 	
 	private void pinkFind() {
 		if(pink.x%tileSize!=0 || pink.y%tileSize!=0) return;
@@ -445,6 +449,7 @@ class GameFrame extends JFrame {
 		pink.targetX=Math.max(0,Math.min(pink.targetX, (col-1)*tileSize));
 		pink.targetY=Math.max(0,Math.min(pink.targetY, (row-1)*tileSize));
 		
+<<<<<<< HEAD
 		if(maze.isWallAtPixel(pink.targetX,pink.targetY,playerSize)) {
 			getTheNearestReachablePoint();
 			pinkVis=new boolean[col+1][row+1];	
@@ -452,6 +457,17 @@ class GameFrame extends JFrame {
 		
 		if(pink.x/tileSize==(pink.targetX)/tileSize&&pink.y/tileSize == (pink.targetY)/tileSize) return;
 		pinkStore.clear();
+=======
+		if(maze.isWallAtPixel(targetPinkX,targetPinkY,playerSize)) {
+			int[] newTargetPink=reverseBfs(pinkStore, pinkVis, targetPinkX/tileSize, targetPinkY/tileSize);
+			targetPinkX=newTargetPink[0];
+			targetPinkY=newTargetPink[1];
+			pinkStore.clear();
+			pinkVis=new boolean[col+1][row+1];
+		}
+		
+		if(pink.x/tileSize==(targetPinkX)/tileSize && pink.y/tileSize==(targetPinkY)/tileSize) return;
+>>>>>>> 40d579e964e68dedc234127529632020b6cee5c4
 		
 		bfs(pinkStore, pinkVis, pinkParents, pink.x, pink.y,pink.targetX, pink.targetY);
 		
@@ -487,6 +503,7 @@ class GameFrame extends JFrame {
 	// blue ghost movement:
 	boolean[][] blueVis;
 	Point[][] blueParents;
+<<<<<<< HEAD
 	public void getTheNearestReachablePointInBlue() {
 		blueStore.clear();
 		blueVis=new boolean[col+1][row+1];
@@ -496,6 +513,9 @@ class GameFrame extends JFrame {
 		blue.targetY=newTargetBlue[1];
 		blueStore.clear();
 	}
+=======
+	
+>>>>>>> 40d579e964e68dedc234127529632020b6cee5c4
 	private void blueFind() {
 		if(blue.x%tileSize!=0||blue.y%tileSize!=0) return;
 		bluePath.clear();
@@ -512,6 +532,7 @@ class GameFrame extends JFrame {
 		blue.targetX=((twoPointX-redCoX)*2+redCoX)*tileSize;
 		blue.targetY=((twoPointY-redCoY)*2+redCoY)*tileSize;
 		
+<<<<<<< HEAD
 		blue.targetX=Math.max(0, Math.min(blue.targetX, (col-1)*tileSize));
 		blue.targetY=Math.max(0, Math.min(blue.targetY, (row-1)*tileSize));
 		if(maze.isWallAtPixel(blue.targetX,blue.targetY,playerSize)) {
@@ -521,6 +542,21 @@ class GameFrame extends JFrame {
 
 		if(blue.x/tileSize==(blue.targetX)/tileSize&&blue.y/tileSize == (blue.targetY)/tileSize) return;
 	    bfs(blueStore,blueVis,blueParents,blue.x,blue.y,blue.targetX,blue.targetY);
+=======
+		targetBlueX=Math.max(0, Math.min(targetBlueX, (col-1)*tileSize));
+		targetBlueY=Math.max(0, Math.min(targetBlueY, (row-1)*tileSize));
+		if(maze.isWallAtPixel(targetBlueX,targetBlueY,playerSize)) {
+			int[] newTargetBlue=reverseBfs(blueStore, blueVis, targetBlueX/tileSize, targetBlueY/tileSize);
+			targetBlueX=newTargetBlue[0];
+			targetBlueY=newTargetBlue[1];
+			blueStore.clear();
+			blueVis=new boolean[col+1][row+1];
+		}
+		
+		if(blue.x/tileSize==(targetBlueX)/tileSize&&blue.y/tileSize == (targetBlueY)/tileSize) return;
+		
+	    bfs(blueStore,blueVis,blueParents,blue.x,blue.y,targetBlueX,targetBlueY);
+>>>>>>> 40d579e964e68dedc234127529632020b6cee5c4
 		
 		if(blueVis[blue.targetX/tileSize][blue.targetY/tileSize]) following(blue.x,blue.y,blue.targetX,blue.targetY,blueParents,bluePath);
 	}
@@ -533,7 +569,8 @@ class GameFrame extends JFrame {
 		ghostPinkLoop.stop();
 		ghostGreenLoop.stop();
 		ghostBlueLoop.stop();
-		Timer delay = new Timer(2000, _ -> {
+		
+		Timer delay = new Timer(1000, _ -> {
 			ScoreEntry entry=new ScoreEntry(playerName, maze.score);
 			SB.add(entry);
 			new EndScreen(SB, entry).setVisible(true);
