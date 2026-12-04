@@ -28,7 +28,7 @@ class Maze extends JPanel {
 	
 	private SoundEffect chompSound=new SoundEffect("assets/pac-man_waka.wav");
 	
-	protected final static int tileSize=30;
+	protected final static int tileSize=25;
 	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
 	protected final int pelletSize=6, pelletOffset=(tileSize-pelletSize)/2;
