@@ -10,7 +10,7 @@ class GameFrame extends JFrame {
 
 	private final int totalPellets=617, tileSize=Maze.tileSize;
 	protected boolean secondPowerup=false, thirdPowerup=false;
-	protected final int playerSize=25, playerSpeed=(int)(0.2*tileSize);
+	protected final int playerSize=25, playerSpeed=(int)(0.18*tileSize);
 	protected double ghostSpeed=3+(double)Maze.eatenPellets/(2.0*totalPellets);
 	
 	protected Entity player, red, blue, green, pink;
