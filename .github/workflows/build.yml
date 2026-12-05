@@ -29,7 +29,11 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          jpackage --type app-image --name PakuPaku --input dist --main-jar PakuPaku.jar
+          if [ "$RUNNER_OS" = "Windows" ]; then ICON=icons/paku.ico
+          elif [ "$RUNNER_OS" = "macOS" ]; then ICON=icons/paku.icns
+          else ICON=icons/paku.png
+          fi
+          jpackage --type app-image --name PakuPaku --input dist --main-jar PakuPaku.jar --icon "$ICON"
           if [ "$RUNNER_OS" = "macOS" ]; then
             cp -r assets PakuPaku.app/Contents/app/
             cmake -E tar cf PakuPaku-${{ matrix.os }}.zip --format=zip PakuPaku.app
