@@ -11,7 +11,12 @@ class GameFrame extends JFrame {
 	private final int totalPellets=281, tileSize=Maze.tileSize; 
 	protected boolean secondPowerup=false, thirdPowerup=false;
 	protected final int playerSize=20, playerSpeed=(int)(0.18*tileSize);
-	protected double ghostSpeed=3+(double)Maze.eatenPellets/(2*totalPellets);
+	protected double baseGhostSpeed=(int)(0.15*tileSize), ghostSpeed=baseGhostSpeed;
+	
+	private long lastUpdate=System.nanoTime();
+	private double accumulator=0;
+	private final double stepMS=16;
+	private boolean over=false;
 	
 	protected Entity player, red, blue, green, pink;
 	protected Timer gameLoop, pelletPowerupLoop, cherryLoop, ghostRedLoop,ghostPinkLoop,ghostGreenLoop,ghostBlueLoop, powerupLoop;
@@ -34,11 +39,12 @@ class GameFrame extends JFrame {
 		setIconImage((new ImageIcon("assets/paku.jpg")).getImage());
 		setTitle("PakuPaku");
 		
-		player=new Entity((int)(35.5*tileSize), 15*tileSize, new Rectangle(0,0,playerSize, playerSize));
-		red=new Entity(35*tileSize,6*tileSize,new Rectangle(0,0,20,20));
-		blue=new Entity(37*tileSize,8*tileSize,new Rectangle(0,0,20,20));
-		green=new Entity(35*tileSize,8*tileSize,new Rectangle(0,0,20,20));
-		pink=new Entity(33*tileSize,8*tileSize,new Rectangle(0,0,20,20));
+		player=new Entity(36*tileSize, 15*tileSize, new Rectangle(0,0,playerSize, playerSize));
+		red=new Entity(36*tileSize,6*tileSize,new Rectangle(0,0,20,20));
+		blue=new Entity(38*tileSize,8*tileSize,new Rectangle(0,0,20,20));
+		green=new Entity(36*tileSize,8*tileSize,new Rectangle(0,0,20,20));
+		pink=new Entity(34*tileSize,8*tileSize,new Rectangle(0,0,20,20));
+		
 		maze=new Maze(player, new Entity[] {red,blue,green,pink});
 		Dimension boardSize=maze.getPreferredSize();
 		
@@ -132,16 +138,30 @@ class GameFrame extends JFrame {
 		col=maze.map[0].length;
 		row=maze.map.length;
 		
-		gameLoop=new Timer(16, _ -> {
+		gameLoop=new Timer(8, _ -> {
+			long currentUpdate=System.nanoTime();
+			accumulator+=(currentUpdate-lastUpdate)/1000000.0;
+			lastUpdate=currentUpdate;
+			
 			Entity[] all={player, red, blue, green, pink};
 			Rectangle[] old=new Rectangle[5];
 			for(int i=0;i<5;i++) old[i]=all[i].bounds();
-			updateGame();
+			ghostSpeed=baseGhostSpeed+maze.score/(20*totalPellets);
+			
+			int steps=0;
+			while(accumulator>=stepMS && steps<5 && !over) {
+				updateGame();
+				accumulator-=stepMS;
+				steps++;
+			}
+			if(steps==5) accumulator=0;
+			
 			for(int i=0;i<5;i++) {
 				Rectangle dirty=old[i].union(all[i].bounds());
 				dirty.grow(tileSize, tileSize);
 				playerPanel.repaint(dirty);	
 			}
+			
 			if(!thirdPowerup && Maze.eatenPellets>=3*totalPellets) {
 				maze.spawnPowerup();
 				thirdPowerup=true;
@@ -152,11 +172,12 @@ class GameFrame extends JFrame {
 			}
 		    Toolkit.getDefaultToolkit().sync(); // forces screen to refresh instantly instead of trying to optimize 
 		});
-		pelletPowerupLoop=new Timer(250, _ -> {
+		
+		pelletPowerupLoop=new Timer(Maze.pelletPowerupTimer, _ -> {
 			maze.managePelletRespawn();
 			maze.managePowerups();
 		});
-		cherryLoop=new Timer(1000, _ -> {
+		cherryLoop=new Timer(500, _ -> { 
 			if(!maze.cherryExists) maze.spawnCherry(player.x,player.y);
 		});
 		
@@ -233,8 +254,8 @@ class GameFrame extends JFrame {
 		updatePlayer();
 		updateGhosts();
 		updateHUD();
-		if(maze.playerDeath()) gameOver();
-		if(!updateMaze()) updateMouth();
+		if(!updateMaze()) updateMouth(); 
+		if(maze.playerDeath()) gameOver(); 
 	}
 	private void updatePlayer() {
 		syncDirection();
@@ -518,7 +539,11 @@ class GameFrame extends JFrame {
 
 		if(blueVis[blue.targetX/tileSize][blue.targetY/tileSize]) following(blue.x,blue.y,blue.targetX,blue.targetY,blueParents,bluePath);
 	}
+	
 	private void gameOver() {
+		if(over) return;
+		over=true;
+		
 		normalMove.fadeOut();
 		gameLoop.stop();
 		pelletPowerupLoop.stop();
