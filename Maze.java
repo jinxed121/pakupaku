@@ -28,12 +28,12 @@ class Maze extends JPanel {
 	
 	protected final int row=map.length,col=map[0].length;
 	protected final static int tileSize=25;
-	private final int powerupDuration=5000;
+	private final int powerupRespawnTimer=12000, powerupDuration=5000;
 	protected final int powerupSize=20, powerupOffset=(tileSize-powerupSize)/2;
 	protected final int cherrySize=15, cherryOffset=(tileSize-cherrySize)/2;
 	protected final int pelletSize=6, pelletOffset=(tileSize-pelletSize)/2;
 	
-	protected static int eatenPellets=0;
+	protected int eatenPellets=0;
 	protected boolean cherryExists=false;
 	
 	protected int score=0;
@@ -45,7 +45,7 @@ class Maze extends JPanel {
 	
 	private LinkedList pelletTimer, powerupTimer;
 	
-	private Timer redFrightened, pinkFrightened, blueFrightened, greenFrightened;
+	private Timer ghostsFrightened;
 	
 	public Maze(Entity player, Entity[] ghosts) {
 		this.player=player;
@@ -56,11 +56,10 @@ class Maze extends JPanel {
 		setAlignmentX(0.0f);
 		setAlignmentY(0.0f);
 		setPreferredSize(boardSize);
-		
-		redFrightened=new Timer(powerupDuration, _ -> { ghosts[0].frightenedState=false; });
-		pinkFrightened=new Timer(powerupDuration, _ -> { ghosts[1].frightenedState=false; });
-		blueFrightened=new Timer(powerupDuration, _ -> { ghosts[2].frightenedState=false; });
-		greenFrightened=new Timer(powerupDuration, _ -> { ghosts[3].frightenedState=false; });
+
+		ghostsFrightened=new Timer(powerupDuration, _ -> {
+			for(int i=0;i<ghosts.length;i++) ghosts[i].frightenedState=false;
+		});
 		
 		pelletTimer=new LinkedList();
 		powerupTimer=new LinkedList();
@@ -102,9 +101,9 @@ class Maze extends JPanel {
 		g2.dispose();
 	}
 	
-	protected boolean isWallAtPixel(int x, int y, int playerSize) {
-		int leftCol=x/tileSize, rightCol=(x+playerSize-1)/tileSize;
-		int topRow=y/tileSize, bottomRow=(y+playerSize-1)/tileSize;
+	protected boolean isWallAtPixel(int x, int y) {
+		int leftCol=x/tileSize, rightCol=(x+player.size+2-1)/tileSize; // player.size-1+(+2) (+2 for better fit within walls) 
+		int topRow=y/tileSize, bottomRow=(y+player.size+2-1)/tileSize;
 		for(int r=topRow;r<=bottomRow;r++) {
 			if(r<0 || r>=map.length) return true;
 			for(int c=leftCol;c<=rightCol;c++) {
@@ -125,6 +124,11 @@ class Maze extends JPanel {
 	    if(x==9)  return in(y, 18, 20) || in(y, 26, 28);
 	    return false;
 	}
+	protected boolean isHouseAtPixel(int x, int y) {
+		if(x==5)  return in(y, 35, 37);
+	    if(x==6 || x==7 || x==8)  return in(y, 33, 39);
+	    return false;
+	}
 	
 	protected void spawnCherry(int playerX, int playerY) {
 		// get a random coordinate: if its empty, valid, and X away from player, place a cherry here
@@ -137,6 +141,39 @@ class Maze extends JPanel {
 	} 
 	
 	
+
+	private boolean isInBounds(int x, int y) { return (x>=0 && x<col && y>=0 && y<row); } 
+	private boolean isValidWallEdge(int x, int y, boolean[][] vis) { return isInBounds(x, y) && !vis[x][y]; }
+	private int[] leaveGhostHouse(int startX, int startY) { // run back till u find a non-wall outside ghost house 
+		Queue store=new Queue();
+		boolean[][] vis=new boolean[col+1][row+1];
+		store.enqueue(startX, startY);
+		vis[startX][startY]=true;
+		int[] newTarget=new int[2];
+		
+		while(!store.isEmpty()) {
+			int[] top=store.peek();
+			int x=top[0], y=top[1];
+			store.dequeue();
+			if(!isWallAtPixel(x*tileSize,y*tileSize) && !isHouseAtPixel(y,x)) {
+				newTarget[0]=x;
+				newTarget[1]=y;
+				break;
+			}	
+			
+			Point[] adj=new Point[] {new Point(x-1,y), new Point(x+1,y), new Point(x,y+1), new Point(x,y-1)};
+			for(Point nextPoint:adj) {
+				int nextX=nextPoint.x, nextY=nextPoint.y;
+				if(isValidWallEdge(nextX, nextY, vis)) {
+					store.enqueue(nextX, nextY);
+					vis[nextX][nextY]=true;
+				}
+			}
+		}
+		
+		return newTarget;
+	}
+	
 	protected void spawnPowerup() { // find farthest ghost and queue the spawn 
 		int[] ghostDistances=new int[4];
 		for(int i=0;i<4;i++) {
@@ -147,7 +184,9 @@ class Maze extends JPanel {
 		for(int i=0;i<4;i++) {
 			if(max==ghostDistances[i]) {
 				Rectangle ghost=ghosts[i].bounds();
-				powerupTimer.add(new timer((ghost.y+ghost.height/2)/tileSize,(ghost.x+ghost.width/2)/tileSize,0)); // start a timer to respawn it
+				int powerupR=(ghost.y+ghost.height/2)/tileSize, powerupC=(ghost.x+ghost.width/2)/tileSize; // default location right on ghost
+				int[] powerupLocation=leaveGhostHouse(powerupC, powerupR); // if its inside the ghost house, find nearest position outside
+				powerupTimer.add(new timer(powerupLocation[1],powerupLocation[0],0)); // start a timer to respawn it
 				break;
 			}
 		}
@@ -214,19 +253,31 @@ class Maze extends JPanel {
 			int r=old.r(), c=old.c();
 			timer current=new timer(r,c,old.time()+pelletPowerupTimer); // increase timer by pelletPowerupTimer
 			trav.data=current; 
-			if(current.time()>=10000) { // respawn after 10 seconds  
+			if(current.time()>=powerupRespawnTimer) { // respawn after powerupRespawnTimer/1000 (12) seconds
 				if(map[r][c]==3) cherryExists=false; 
 				map[r][c]=4;
 				prev.next=trav.next; // remove element
 				modified=true;
 				trav=trav.next;
+				break;
 			}
 			else {
 				prev=trav;
 				trav=trav.next;
 			}
 		}
-		if(modified) repaint();
+		if(modified) {
+			prev=powerupTimer.head;
+			trav=prev.next;
+			while(trav!=null) {
+				timer old=trav.data;
+				int r=old.r(), c=old.c();
+				timer current=new timer(r,c,0); // if one respawns, reset timer for the rest 
+				trav.data=current;
+				trav=trav.next;
+			}
+			repaint();
+		}
 	}
 	protected void activatePowerup() {
 		for(Entity ghost:ghosts) ghost.frightenedState=true;
@@ -234,23 +285,18 @@ class Maze extends JPanel {
 		
 		red.targetX=36*tileSize;
 		red.targetY=6*tileSize;
-		redFrightened.setRepeats(false);
-		redFrightened.restart();
 		
 		pink.targetX=34*tileSize;
 		pink.targetY=8*tileSize;
-		pinkFrightened.setRepeats(false);
-		pinkFrightened.restart();
 		
 		blue.targetX=38*tileSize;
 		blue.targetY=8*tileSize;
-		blueFrightened.setRepeats(false);
-		blueFrightened.restart();
 		
 		green.targetX=36*tileSize;
 		green.targetY=8*tileSize;
-		greenFrightened.setRepeats(false);
-		greenFrightened.restart();
+
+		ghostsFrightened.setRepeats(false);
+		ghostsFrightened.restart();
 	}
 	
 	protected boolean playerDeath() {

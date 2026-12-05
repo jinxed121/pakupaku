@@ -9,7 +9,7 @@ class EndScreen extends JFrame {
 
         JPanel rows = new JPanel(new GridLayout(top.length + 1, 1));
         rows.setBackground(Color.BLACK);
-        rows.add(label("Hall of Fame - you scored " + latest.totalScore, Color.YELLOW));
+        rows.add(label("Game Over - you scored " + latest.totalScore, Color.YELLOW));
         for (int i = 0; i < top.length; i++) {
             String name = (top[i] == null) ? "---" : top[i].playerName;
             int score = (top[i] == null) ? 0 : top[i].totalScore;
